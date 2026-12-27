@@ -34,6 +34,7 @@ const CATEGORIES = [
     { id: "calculus", label: "حسابان", icon: "∫" },
     { id: "physics", label: "فیزیک", icon: "⚛" },
     { id: "advancedPhysics", label: "فیزیک پیشرفته", icon: "Ψ" },
+    { id: "chemistry", label: "شیمی و شیمی پیشرفته", icon: "⚗" },
 ];
 
 const MODES = {
@@ -134,6 +135,48 @@ const MODES = {
         ["doppler", "اثر دوپلر"],
         ["orbital", "حرکت مداری"],
         ["unitConversion", "تبدیل واحدهای فیزیکی"],
+    ],
+    chemistry: [
+        ["periodicTable", "جدول تناوبی ۱۱۸ عنصر"],
+        ["electronConfig", "آرایش الکترونی و یون‌ها"],
+        ["moles", "مول، جرم مولی و تعداد ذرات"],
+        ["solution", "مولاریته، مولالیته و نرمالیته"],
+        ["dilution", "رقیق‌سازی محلول"],
+        ["concentrationPercent", "درصد جرمی و حجمی"],
+        ["ph", "pH و pOH اسید و باز قوی"],
+        ["weakAcid", "تعادل اسید و باز ضعیف"],
+        ["waterEquilibrium", "ثابت‌های Ka، Kb و Kw"],
+        ["buffer", "محلول بافر هندرسون-هاسلبالخ"],
+        ["commonIon", "اثر یون مشترک و انحلال‌پذیری"],
+        ["equilibrium", "ثابت تعادل Kc و Kp"],
+        ["gasIdeal", "قانون گازهای ایده‌آل"],
+        ["gasCombined", "قانون ترکیبی گازها"],
+        ["gasDalton", "قانون فشارهای جزئی دالتون"],
+        ["gasVanDerWaals", "معادله واندروالس"],
+        ["stoichiometry", "استوکیومتری و واکنش‌دهنده محدودکننده"],
+        ["yield", "بازده نظری و درصد بازده"],
+        ["balance", "موازنه واکنش شیمیایی"],
+        ["thermochemistry", "آنتالپی و قانون هس"],
+        ["gibbs", "آنتروپی و انرژی آزاد گیبس"],
+        ["kinetics", "سرعت واکنش"],
+        ["multiStepKinetics", "سینتیک واکنش دومرحله‌ای"],
+        ["arrhenius", "معادله آرنیوس و انرژی فعال‌سازی"],
+        ["electrochemistry", "سلول گالوانی و پتانسیل سلول"],
+        ["faraday", "قانون فارادی الکترولیز"],
+        ["oxidation", "عدد اکسایش"],
+        ["empirical", "فرمول تجربی و مولکولی"],
+        ["beerLambert", "قانون بیر-لامبرت"],
+        ["solubility", "حاصل‌ضرب انحلال‌پذیری Ksp"],
+        ["colligative", "خواص کولیگاتیو محلول"],
+        ["bonding", "پیوند، قطبیت و نیروهای بین‌مولکولی"],
+        ["vsepr", "هندسه مولکولی VSEPR"],
+        ["lewis", "ساختار لوویس و الکترون‌های ظرفیت"],
+        ["isomerCheck", "بررسی مقدماتی ایزومرها"],
+        ["organic", "گروه‌های عاملی و شیمی آلی"],
+        ["spectroscopy", "طیف‌سنجی مقدماتی"],
+        ["phase", "نمودار فازی و نقطه‌های ویژه"],
+        ["orbitalModel", "مدل اتمی بور و تراز انرژی"],
+        ["moleculeModel", "مدل مولکولی دوبعدی و توپ‌ومیله"],
     ],
 };
 
@@ -515,6 +558,47 @@ const INPUTS = {
             ["advancedValue", "مقدار ورودی"],
         ],
     },
+    chemistry: {
+        electronConfig: [["atomicNumber", "عدد اتمی (۱ تا ۱۱۸)"], ["ionCharge", "بار یون (مثلاً 1 یا -1)"]],
+        moles: [["formula", "فرمول شیمیایی", "text", "H2O"], ["sampleMass", "جرم نمونه (g)"], ["moleCount", "تعداد مول (در صورت معلوم بودن)"]],
+        solution: [["soluteMoles", "مول حل‌شونده (mol)"], ["solutionVolume", "حجم محلول (L)"], ["soluteMass", "جرم حل‌شونده (g)"], ["solventMass", "جرم حلال (kg)"], ["equivalentFactor", "فاکتور معادل" ]],
+        dilution: [["initialMolarity", "غلظت اولیه (mol/L)"], ["initialVolume", "حجم اولیه (L)"], ["finalVolume", "حجم نهایی (L)"]],
+        concentrationPercent: [["soluteMass", "جرم حل‌شونده (g)"], ["solutionMass", "جرم محلول (g)"], ["soluteVolume", "حجم حل‌شونده (mL)"], ["solutionVolume", "حجم محلول (mL)"]],
+        ph: [["acidConcentration", "غلظت H+ یا OH- (mol/L)"], ["acidKind", "نوع محلول", "select", ["acid", "base"]]],
+        weakAcid: [["weakConcentration", "غلظت اولیه اسید/باز (M)"], ["equilibriumK", "ثابت Ka یا Kb"], ["acidKind", "نوع محلول", "select", ["acid", "base"]]],
+        waterEquilibrium: [["waterKw", "ثابت Kw"], ["waterHydrogen", "غلظت H+ (M)"], ["waterHydroxide", "غلظت OH- (M)"]],
+        buffer: [["bufferPka", "pKa"], ["baseMoles", "مول باز مزدوج"], ["acidMoles", "مول اسید ضعیف"]],
+        equilibrium: [["equilibriumK", "ثابت Kc"], ["reactionA", "غلظت تعادلی A"], ["reactionB", "غلظت تعادلی B"], ["gasTemperature", "دما (K)"], ["gasDeltaN", "Δn گازی"]],
+        gasIdeal: [["gasPressure", "فشار (Pa)"], ["gasVolume", "حجم (m³)"], ["gasMoles", "تعداد مول"], ["gasTemperature", "دما (K)"]],
+        gasCombined: [["initialPressure", "فشار اولیه"], ["initialVolume", "حجم اولیه"], ["initialTemperature", "دمای اولیه (K)"], ["finalPressure", "فشار نهایی"], ["finalVolume", "حجم نهایی"], ["finalTemperature", "دمای نهایی (K)"]],
+        gasDalton: [["totalPressure", "فشار کل (Pa)"], ["gasMoleFraction", "کسر مولی گاز" ]],
+        gasVanDerWaals: [["vdwA", "ثابت a (L²·atm/mol²)"], ["vdwB", "ثابت b (L/mol)"], ["gasMoles", "تعداد مول"], ["vdwVolume", "حجم (L)"], ["gasTemperature", "دما (K)"]],
+        stoichiometry: [["reaction", "واکنش (با یک فرآورده)", "text", "2H2 + O2 -> 2H2O"], ["reactantMolesA", "مول واکنش‌دهنده اول"], ["reactantCoeffA", "ضریب واکنش‌دهنده اول"], ["reactantMolesB", "مول واکنش‌دهنده دوم"], ["reactantCoeffB", "ضریب واکنش‌دهنده دوم"]],
+        yield: [["theoreticalMass", "بازده نظری (g)"], ["actualMass", "جرم واقعی محصول (g)"]],
+        balance: [["reaction", "واکنش موازنه‌نشده", "text", "Fe + O2 -> Fe2O3"]],
+        thermochemistry: [["enthalpyReactants", "مجموع آنتالپی واکنش‌دهنده‌ها (kJ)"], ["enthalpyProducts", "مجموع آنتالپی فرآورده‌ها (kJ)"], ["hessSteps", "آنتالپی گام‌ها با کاما (kJ)", "text", "-100,40,-20"]],
+        gibbs: [["deltaH", "ΔH (kJ/mol)"], ["deltaS", "ΔS (J/mol·K)"], ["chemTemperature", "دما (K)"]],
+        kinetics: [["concentrationChange", "تغییر غلظت (mol/L)"], ["reactionTime", "زمان (s)"], ["rateOrder", "مرتبه واکنش"], ["rateConstant", "ثابت سرعت"]],
+        multiStepKinetics: [["initialConcentration", "غلظت اولیه A (M)"], ["stepK1", "ثابت سرعت گام اول (s⁻¹)"], ["stepK2", "ثابت سرعت گام دوم (s⁻¹)"], ["reactionTime", "زمان (s)"]],
+        arrhenius: [["rateConstant1", "ثابت سرعت اول"], ["rateConstant2", "ثابت سرعت دوم"], ["temperature1", "دمای اول (K)"], ["temperature2", "دمای دوم (K)" ]],
+        electrochemistry: [["cathodePotential", "پتانسیل کاتد (V)"], ["anodePotential", "پتانسیل آند (V)"], ["electronCount", "تعداد الکترون مبادله‌شده"], ["chemTemperature", "دما (K)"]],
+        faraday: [["currentAmp", "جریان (A)"], ["electrolysisTime", "زمان (s)"], ["electronCount", "تعداد الکترون"], ["electroMolarMass", "جرم مولی ماده (g/mol)"]],
+        oxidation: [["oxidationFormula", "فرمول/ترکیب برای تحلیل ساده", "text", "KMnO4"]],
+        empirical: [["carbonMass", "جرم کربن (g)"], ["hydrogenMass", "جرم هیدروژن (g)"], ["oxygenMass", "جرم اکسیژن (g)"], ["nitrogenMass", "جرم نیتروژن (g)"], ["empiricalMolarMass", "جرم مولی واقعی (g/mol)"]],
+        beerLambert: [["absorbance", "جذب نوری A"], ["molarAbsorptivity", "ضریب جذب مولی (L/mol·cm)"], ["pathLength", "طول مسیر (cm)"]],
+        solubility: [["cationConcentration", "غلظت کاتیون (M)"], ["anionConcentration", "غلظت آنیون (M)"], ["ionCationPower", "توان کاتیون"], ["ionAnionPower", "توان آنیون"]],
+        commonIon: [["solubilityKsp", "ثابت Ksp"], ["commonIonConcentration", "غلظت یون مشترک (M)"], ["saltCationStoich", "ضریب کاتیون"], ["saltAnionStoich", "ضریب آنیون"]],
+        colligative: [["molality", "مولالیته (mol/kg)"], ["vanthoff", "ضریب وانت‌هوف i"], ["boilingConstant", "ثابت افزایش نقطه جوش"], ["freezingConstant", "ثابت کاهش نقطه انجماد"], ["chemTemperature", "دمای مطلق (K)"]],
+        bonding: [["bondType", "نوع پیوند", "select", ["ionic", "covalent", "metallic", "hydrogen", "dipole", "dispersion"]], ["electronegativityA", "الکترونگاتیوی اتم اول"], ["electronegativityB", "الکترونگاتیوی اتم دوم"]],
+        vsepr: [["centralElement", "اتم مرکزی", "text", "O"], ["bondedAtoms", "تعداد اتم‌های پیوندی"], ["lonePairs", "تعداد جفت‌الکترون ناپیوندی"]],
+        lewis: [["moleculeFormula", "فرمول مولکولی", "text", "H2O"]],
+        isomerCheck: [["isomerA", "فرمول اول", "text", "C2H6O"], ["isomerB", "فرمول دوم", "text", "C2H6O"]],
+        organic: [["organicFormula", "فرمول یا نام ترکیب", "text", "CH3CH2OH"]],
+        spectroscopy: [["spectralWavelength", "طول موج (nm)"], ["spectralFrequency", "بسامد (Hz)"]],
+        phase: [["phaseTemperature", "دما (K)"], ["phasePressure", "فشار (Pa)"], ["tripleTemperature", "دمای نقطه سه‌گانه (K)"], ["criticalTemperature", "دمای بحرانی (K)"]],
+        orbitalModel: [["atomicNumber", "عدد اتمی (۱ تا ۱۱۸)"], ["bohrN", "تراز n برای مدل بور"]],
+        moleculeModel: [["moleculeFormula", "فرمول مولکولی", "text", "H2O"]],
+    },
 };
 
 /* =========================================================
@@ -602,7 +686,7 @@ const DEFAULTS = {
     gasPressure: "101325",
     gasVolume: "0.02",
     gasMoles: "1",
-    gasTemperature: "300",
+    gasTemperature: "300", vdwVolume: "24.5",
     gasGamma: "1.4",
     heatInput: "500",
     workOutput: "200",
@@ -642,6 +726,23 @@ const DEFAULTS = {
     orbitalMass: "5.972e24",
     orbitalRadius: "6.771e6",
     advancedValue: "1",
+    atomicNumber: "8", ionCharge: "0", formula: "H2O", sampleMass: "18", moleCount: "1",
+    soluteMoles: "0.5", solutionVolume: "1", soluteMass: "10", solventMass: "0.5", equivalentFactor: "1",
+    initialMolarity: "2", initialVolume: "0.1", finalVolume: "0.5", solutionMass: "100", soluteVolume: "10",
+    acidConcentration: "0.001", acidKind: "acid", weakConcentration: "0.1", equilibriumK: "1.8e-5", waterKw: "1e-14", waterHydrogen: "1e-7", waterHydroxide: "1e-7",
+    bufferPka: "4.76", baseMoles: "0.2", acidMoles: "0.2", reactionA: "1", reactionB: "1", gasDeltaN: "0",
+    initialPressure: "101325", initialVolume: "1", initialTemperature: "300", finalPressure: "101325", finalVolume: "1", finalTemperature: "300",
+    totalPressure: "101325", gasMoleFraction: "0.5", vdwA: "1.36", vdwB: "0.0318",
+    reaction: "2H2 + O2 -> 2H2O", reactantMolesA: "2", reactantCoeffA: "2", reactantMolesB: "1", reactantCoeffB: "1",
+    theoreticalMass: "10", actualMass: "8", enthalpyReactants: "0", enthalpyProducts: "-285.8", hessSteps: "-100,40,-20",
+    deltaH: "-100", deltaS: "-150", chemTemperature: "298.15", concentrationChange: "0.2", reactionTime: "10", rateOrder: "1", rateConstant: "0.05",
+    rateConstant1: "0.01", rateConstant2: "0.04", temperature1: "300", temperature2: "350", initialConcentration: "1", stepK1: "0.2", stepK2: "0.1",
+    cathodePotential: "0.34", anodePotential: "-0.76", electronCount: "2", currentAmp: "2", electrolysisTime: "3600", electroMolarMass: "63.546",
+    oxidationFormula: "KMnO4", carbonMass: "40", hydrogenMass: "6.7", oxygenMass: "53.3", nitrogenMass: "0", empiricalMolarMass: "180",
+    absorbance: "0.5", molarAbsorptivity: "100", pathLength: "1", cationConcentration: "0.01", anionConcentration: "0.02", ionCationPower: "1", ionAnionPower: "2",
+    molality: "1", vanthoff: "2", boilingConstant: "0.512", freezingConstant: "1.86", solubilityKsp: "1.8e-10", commonIonConcentration: "0.01", saltCationStoich: "1", saltAnionStoich: "1", bondType: "covalent", electronegativityA: "3.44", electronegativityB: "2.20",
+    centralElement: "O", bondedAtoms: "2", lonePairs: "2", moleculeFormula: "H2O", isomerA: "C2H6O", isomerB: "C2H6O", organicFormula: "CH3CH2OH", spectralWavelength: "500", spectralFrequency: "6e14",
+    phaseTemperature: "300", phasePressure: "101325", tripleTemperature: "273.16", criticalTemperature: "647.1", bohrN: "2", moleculeFormula: "H2O",
 };
 
 /* =========================================================
@@ -840,6 +941,240 @@ const evalExpression = (expression, scope = {}) => {
 
     return math.evaluate(expression, scope);
 };
+
+/* =========================================================
+   CHEMISTRY DATA + CALCULATIONS
+========================================================= */
+
+const ELEMENT_ROWS = `
+1|H|هیدروژن|1.008|1|1|nonmetal|s
+2|He|هلیم|4.0026|18|1|noble|s
+3|Li|لیتیم|6.94|1|2|alkali|s
+4|Be|بریلیم|9.0122|2|2|alkaline|s
+5|B|بور|10.81|13|2|metalloid|p
+6|C|کربن|12.011|14|2|nonmetal|p
+7|N|نیتروژن|14.007|15|2|nonmetal|p
+8|O|اکسیژن|15.999|16|2|nonmetal|p
+9|F|فلوئور|18.998|17|2|halogen|p
+10|Ne|نئون|20.180|18|2|noble|p
+11|Na|سدیم|22.990|1|3|alkali|s
+12|Mg|منیزیم|24.305|2|3|alkaline|s
+13|Al|آلومینیوم|26.982|13|3|post|p
+14|Si|سیلیسیم|28.085|14|3|metalloid|p
+15|P|فسفر|30.974|15|3|nonmetal|p
+16|S|گوگرد|32.06|16|3|nonmetal|p
+17|Cl|کلر|35.45|17|3|halogen|p
+18|Ar|آرگون|39.948|18|3|noble|p
+19|K|پتاسیم|39.098|1|4|alkali|s
+20|Ca|کلسیم|40.078|2|4|alkaline|s
+21|Sc|اسکاندیم|44.956|3|4|transition|d
+22|Ti|تیتانیم|47.867|4|4|transition|d
+23|V|وانادیم|50.942|5|4|transition|d
+24|Cr|کروم|51.996|6|4|transition|d
+25|Mn|منگنز|54.938|7|4|transition|d
+26|Fe|آهن|55.845|8|4|transition|d
+27|Co|کبالت|58.933|9|4|transition|d
+28|Ni|نیکل|58.693|10|4|transition|d
+29|Cu|مس|63.546|11|4|transition|d
+30|Zn|روی|65.38|12|4|transition|d
+31|Ga|گالیم|69.723|13|4|post|p
+32|Ge|ژرمانیم|72.630|14|4|metalloid|p
+33|As|آرسنیک|74.922|15|4|metalloid|p
+34|Se|سلنیم|78.971|16|4|nonmetal|p
+35|Br|برم|79.904|17|4|halogen|p
+36|Kr|کریپتون|83.798|18|4|noble|p
+37|Rb|روبیدیم|85.468|1|5|alkali|s
+38|Sr|استرانسیم|87.62|2|5|alkaline|s
+39|Y|ایتریم|88.906|3|5|transition|d
+40|Zr|زیرکونیم|91.224|4|5|transition|d
+41|Nb|نیوبیم|92.906|5|5|transition|d
+42|Mo|مولیبدن|95.95|6|5|transition|d
+43|Tc|تکنسیم|98|7|5|transition|d
+44|Ru|روتنیم|101.07|8|5|transition|d
+45|Rh|رودیم|102.91|9|5|transition|d
+46|Pd|پالادیم|106.42|10|5|transition|d
+47|Ag|نقره|107.87|11|5|transition|d
+48|Cd|کادمیم|112.41|12|5|transition|d
+49|In|ایندیم|114.82|13|5|post|p
+50|Sn|قلع|118.71|14|5|post|p
+51|Sb|آنتیموان|121.76|15|5|metalloid|p
+52|Te|تلوریم|127.60|16|5|metalloid|p
+53|I|ید|126.90|17|5|halogen|p
+54|Xe|زنون|131.29|18|5|noble|p
+55|Cs|سزیم|132.91|1|6|alkali|s
+56|Ba|باریم|137.33|2|6|alkaline|s
+57|La|لانتان|138.91|3|6|lanthanoid|f
+58|Ce|سریم|140.12|4|6|lanthanoid|f
+59|Pr|پرازئودیمیم|140.91|5|6|lanthanoid|f
+60|Nd|نئودیمیم|144.24|6|6|lanthanoid|f
+61|Pm|پرومتیم|145|7|6|lanthanoid|f
+62|Sm|ساماریم|150.36|8|6|lanthanoid|f
+63|Eu|یوروپیم|151.96|9|6|lanthanoid|f
+64|Gd|گادولینیم|157.25|10|6|lanthanoid|f
+65|Tb|تربیم|158.93|11|6|lanthanoid|f
+66|Dy|دیسپروزیم|162.50|12|6|lanthanoid|f
+67|Ho|هولمیم|164.93|13|6|lanthanoid|f
+68|Er|اربیوم|167.26|14|6|lanthanoid|f
+69|Tm|تولیم|168.93|15|6|lanthanoid|f
+70|Yb|ایتربیم|173.05|16|6|lanthanoid|f
+71|Lu|لوتتیم|174.97|17|6|lanthanoid|f
+72|Hf|هافنیم|178.49|4|6|transition|d
+73|Ta|تانتال|180.95|5|6|transition|d
+74|W|تنگستن|183.84|6|6|transition|d
+75|Re|رنیم|186.21|7|6|transition|d
+76|Os|اسمیم|190.23|8|6|transition|d
+77|Ir|ایریدیم|192.22|9|6|transition|d
+78|Pt|پلاتین|195.08|10|6|transition|d
+79|Au|طلا|196.97|11|6|transition|d
+80|Hg|جیوه|200.59|12|6|transition|d
+81|Tl|تالیم|204.38|13|6|post|p
+82|Pb|سرب|207.2|14|6|post|p
+83|Bi|بیسموت|208.98|15|6|post|p
+84|Po|پولونیم|209|16|6|post|p
+85|At|استاتین|210|17|6|halogen|p
+86|Rn|رادون|222|18|6|noble|p
+87|Fr|فرانسیم|223|1|7|alkali|s
+88|Ra|رادیم|226|2|7|alkaline|s
+89|Ac|اکتینیم|227|3|7|actinoid|f
+90|Th|توریم|232.04|4|7|actinoid|f
+91|Pa|پروتاکتینیم|231.04|5|7|actinoid|f
+92|U|اورانیم|238.03|6|7|actinoid|f
+93|Np|نپتونیم|237|7|7|actinoid|f
+94|Pu|پلوتونیم|244|8|7|actinoid|f
+95|Am|آمریسیم|243|9|7|actinoid|f
+96|Cm|کوریم|247|10|7|actinoid|f
+97|Bk|برکلیم|247|11|7|actinoid|f
+98|Cf|کالیفرنیم|251|12|7|actinoid|f
+99|Es|اینشتینیم|252|13|7|actinoid|f
+100|Fm|فرمیم|257|14|7|actinoid|f
+101|Md|مندلیفیم|258|15|7|actinoid|f
+102|No|نوبلیم|259|16|7|actinoid|f
+103|Lr|لارنسیم|266|17|7|actinoid|f
+104|Rf|رادرفوردیم|267|4|7|transition|d
+105|Db|دوبنیم|268|5|7|transition|d
+106|Sg|سیبورگیم|269|6|7|transition|d
+107|Bh|بوریم|270|7|7|transition|d
+108|Hs|هاسیم|277|8|7|transition|d
+109|Mt|مایتنریم|278|9|7|transition|d
+110|Ds|دارمشتاتیم|281|10|7|transition|d
+111|Rg|رونتگنیم|282|11|7|transition|d
+112|Cn|کوپرنیسیم|285|12|7|transition|d
+113|Nh|نیهونیم|286|13|7|post|p
+114|Fl|فلروویم|289|14|7|post|p
+115|Mc|موسکوویم|290|15|7|post|p
+116|Lv|لیورموریم|293|16|7|post|p
+117|Ts|تنسین|294|17|7|halogen|p
+118|Og|اوگانسون|294|18|7|noble|p`.trim();
+
+const ELEMENTS = ELEMENT_ROWS.split("\n").map(line => {
+    const [z, symbol, name, mass, group, period, family, block] = line.split("|");
+    return { z: +z, symbol, name, mass: +mass, group: +group, period: +period, family, block };
+});
+const ELEMENT_BY_SYMBOL = Object.fromEntries(ELEMENTS.map(e => [e.symbol, e]));
+const ORBITALS = [[1,"s",2],[2,"s",2],[2,"p",6],[3,"s",2],[3,"p",6],[4,"s",2],[3,"d",10],[4,"p",6],[5,"s",2],[4,"d",10],[5,"p",6],[6,"s",2],[4,"f",14],[5,"d",10],[6,"p",6],[7,"s",2],[5,"f",14],[6,"d",10],[7,"p",6]];
+const CONFIG_EXCEPTIONS = {24:[[4,"s",1],[3,"d",5]],29:[[4,"s",1],[3,"d",10]],41:[[5,"s",1],[4,"d",4]],42:[[5,"s",1],[4,"d",5]],44:[[5,"s",1],[4,"d",7]],45:[[5,"s",1],[4,"d",8]],46:[[5,"s",0],[4,"d",10]],47:[[5,"s",1],[4,"d",10]],57:[[6,"s",2],[5,"d",1]],58:[[6,"s",2],[4,"f",1],[5,"d",1]],64:[[6,"s",2],[4,"f",7],[5,"d",1]],78:[[6,"s",1],[5,"d",9]],79:[[6,"s",1],[5,"d",10]],89:[[7,"s",2],[6,"d",1]],90:[[7,"s",2],[6,"d",2]],91:[[7,"s",2],[5,"f",2],[6,"d",1]],92:[[7,"s",2],[5,"f",3],[6,"d",1]],93:[[7,"s",2],[5,"f",4],[6,"d",1]],96:[[7,"s",2],[5,"f",7],[6,"d",1]],103:[[7,"s",2],[5,"f",14],[7,"p",1]] };
+function electronConfiguration(z) {
+    let left = z; const occ = [];
+    for (const [n, sub, cap] of ORBITALS) { if (left <= 0) break; const count = Math.min(left, cap); if (count) occ.push([n, sub, count]); left -= count; }
+    if (CONFIG_EXCEPTIONS[z]) {
+        const map = new Map(occ.map(x => [`${x[0]}${x[1]}`, x[2]]));
+        for (const [n, sub, count] of CONFIG_EXCEPTIONS[z]) map.set(`${n}${sub}`, count);
+        return ORBITALS.map(([n, sub]) => [n, sub, map.get(`${n}${sub}`) || 0]).filter(x => x[2]);
+    }
+    return occ;
+}
+const configText = conf => conf.map(([n,s,c]) => `${n}${s}${String(c).replace(/\d/g,d=>"⁰¹²³⁴⁵⁶⁷⁸⁹"[+d])}`).join(" ");
+function ionConfiguration(z, charge = 0) {
+    const conf=electronConfiguration(z).map(x=>[...x]);
+    if(charge>0){let remove=charge;const order=[...conf].sort((a,b)=>b[0]-a[0]||((a[1]==="s"?0:a[1]==="p"?1:a[1]==="d"?2:3)-(b[1]==="s"?0:b[1]==="p"?1:b[1]==="d"?2:3)));for(const entry of order){const take=Math.min(remove,entry[2]);entry[2]-=take;remove-=take;if(!remove)break;}}
+    if(charge<0){let add=-charge;for(const [nn,sub,cap] of ORBITALS){const found=conf.find(x=>x[0]===nn&&x[1]===sub);const count=found?found[2]:0;if(count<cap){const take=Math.min(add,cap-count);if(found)found[2]+=take;else conf.push([nn,sub,take]);add-=take;if(!add)break;}}}
+    return conf.filter(x=>x[2]>0);
+}
+function electronShellCounts(z, charge=0) { const counts={};ionConfiguration(z,charge).forEach(([n,s,c])=>counts[n]=(counts[n]||0)+c);return counts; }
+function parseChemicalFormula(formula) {
+    const text = String(formula || "").replace(/\s+/g, "");
+    if (!text) throw new Error("فرمول شیمیایی را وارد کن.");
+    let i = 0;
+    function group() {
+        const counts = {};
+        while (i < text.length && text[i] !== ")") {
+            if (text[i] === "(") { i++; const inner = group(); if (text[i] !== ")") throw new Error("پرانتز فرمول بسته نشده است."); i++; const m = text.slice(i).match(/^\d+/); const mult = m ? +m[0] : 1; if (m) i += m[0].length; Object.entries(inner).forEach(([k,v])=>counts[k]=(counts[k]||0)+v*mult); continue; }
+            const m = text.slice(i).match(/^([A-Z][a-z]?)(\d*)/); if (!m) throw new Error(`فرمول در بخش «${text.slice(i)}» قابل تشخیص نیست.`);
+            if (!ELEMENT_BY_SYMBOL[m[1]]) throw new Error(`نماد عنصر ${m[1]} در جدول شناخته‌شده نیست.`);
+            counts[m[1]] = (counts[m[1]] || 0) + (m[2] ? +m[2] : 1); i += m[0].length;
+        }
+        return counts;
+    }
+    const counts = group(); if (i !== text.length) throw new Error("ساختار فرمول معتبر نیست."); return counts;
+}
+function molarMass(formula) { const atoms = parseChemicalFormula(formula); return Object.entries(atoms).reduce((sum,[sym,count])=>sum+ELEMENT_BY_SYMBOL[sym].mass*count,0); }
+function balanceEquation(equation) {
+    const halves = String(equation).replace(/→|=/g,"->").split("->"); if (halves.length !== 2) throw new Error("واکنش را با -> بین واکنش‌دهنده و فرآورده بنویس.");
+    const splitSide = side => side.split("+").map(x=>x.trim().replace(/^\d+\s*/,"")).filter(Boolean);
+    const left=splitSide(halves[0]), right=splitSide(halves[1]); if (!left.length||!right.length||left.length+right.length>7) throw new Error("برای موازنه، حداقل دو ماده و حداکثر هفت ماده وارد کن.");
+    const formulas=[...left,...right], elements=[...new Set(formulas.flatMap(f=>Object.keys(parseChemicalFormula(f))))];
+    const rows=elements.map(el=>formulas.map((f,j)=>(parseChemicalFormula(f)[el]||0)*(j<left.length?1:-1)));
+    const n=formulas.length; let solution=null;
+    // Search small positive integer coefficients; practical for common classroom equations.
+    function search(k, arr) { if (solution) return; if (k===n-1) { for(let v=1;v<=12;v++){const a=[...arr,v]; if(rows.every(row=>row.reduce((sum,c,j)=>sum+c*a[j],0)===0)){solution=a;return;}} return; } for(let v=1;v<=12;v++) search(k+1,[...arr,v]); }
+    search(0,[]); if(!solution) throw new Error("موازنه خودکار برای این واکنش با ضرایب صحیح کوچک پیدا نشد؛ واکنش را بررسی کن.");
+    const gcd=(a,b)=>b?gcd(b,a%b):a; const g=solution.reduce((a,b)=>gcd(a,b)); solution=solution.map(x=>x/g);
+    return `${left.map((f,i)=>`${solution[i]===1?"":solution[i]}${f}`).join(" + ")} → ${right.map((f,i)=>`${solution[left.length+i]===1?"":solution[left.length+i]}${f}`).join(" + ")}`;
+}
+function calculateChemistry(type,v) {
+    const n=k=>number(v[k],k), pos=k=>positive(v[k],k), R=CONSTANTS.R, NA=CONSTANTS.NA;
+    switch(type) {
+        case "electronConfig": case "orbitalModel": {
+            const z=Math.round(pos("atomicNumber")); if(z>118) throw new Error("عدد اتمی باید بین ۱ تا ۱۱۸ باشد.");
+            const charge=type==="electronConfig"?number(v.ionCharge||0):0; const element=ELEMENTS[z-1]; const electronCount=z-charge;
+            if(electronCount<0||electronCount>118) throw new Error("بار یون واردشده معتبر نیست.");
+            let conf=ionConfiguration(z,charge); const noble=[86,54,36,18,10,2].find(x=>x<=electronCount); const core=noble?electronConfiguration(noble):[]; const residual=conf.map(([nn,sub,count])=>[nn,sub,count-(core.find(x=>x[0]===nn&&x[1]===sub)?.[2]||0)]).filter(x=>x[2]>0); const short=noble?`[${ELEMENTS[noble-1].symbol}] ${configText(residual)}`:configText(conf);
+            const highestShell=conf.length?Math.max(...conf.map(x=>x[0])):0;
+            const valence=element.block==="d"?conf.filter(([nn,sub])=>sub==="d"||(sub==="s"&&nn===element.period)).reduce((a,x)=>a+x[2],0):element.block==="f"?conf.filter(([nn,sub])=>sub==="f"||(sub==="s"&&nn===element.period)).reduce((a,x)=>a+x[2],0):conf.filter(([nn])=>nn===highestShell).reduce((a,x)=>a+x[2],0);
+            if(type==="orbitalModel"){const level=Math.max(1,Math.min(7,Math.round(n("bohrN"))));return result(["عنصر",`${element.name} (${element.symbol})`],["تراز اصلی n",level],["انرژی تقریبی تراز",-13.6*z*z/(level*level),"eV (مدل هیدروژن‌مانند)"],["شعاع تقریبی بور",0.529*level*level/z,"Å (مدل هیدروژن‌مانند)"],["تذکر", "برای اتم‌های چندالکترونی، این انرژی‌ها فقط تقریب مدل ساده بور هستند."]);}
+            const orbitalBoxes=conf.map(([nn,sub,count])=>{const capacity=sub==="s"?1:sub==="p"?3:sub==="d"?5:7;let left=count;const boxes=Array.from({length:capacity},()=>{if(left<=0)return "□";left--;return "↑";});for(let i=0;i<capacity&&left>0;i++){boxes[i]="↑↓";left--;}return `${nn}${sub} ${boxes.map(x=>`[${x}]`).join("")}`;}).join(" | ");
+            return result(["عنصر",`${element.name} (${element.symbol})`],["تعداد الکترون",electronCount],["آرایش کامل",configText(conf)],["آرایش فشرده",short],["الکترون‌های ظرفیت (تقریبی)",valence],["لایه اصلی",highestShell],["زیرلایه‌ها",conf.map(([nn,sub,count])=>`${nn}${sub}: ${count}`).join(" | ")],["نمودار اوربیتال (شماتیک)",orbitalBoxes],["قاعده یون",charge>0?"الکترون‌ها از لایه با n بزرگ‌تر جدا می‌شوند.":charge<0?"الکترون‌ها به زیرلایه بعدی افزوده می‌شوند.":"اتم خنثی"]);
+        }
+        case "moles": { const mm=molarMass(v.formula); const hasMass=String(v.sampleMass??"").trim()!==""; const mol=hasMass?n("sampleMass")/mm:positive(v.moleCount,"تعداد مول"); const actualMass=mol*mm; return result(["جرم مولی",mm,"g/mol"],["تعداد مول",mol,"mol"],["جرم نمونه",actualMass,"g"],["تعداد ذرات",mol*NA,"ذره"],["فرمول",v.formula]); }
+        case "solution": { const mol=n("soluteMoles"), vol=pos("solutionVolume"), mass=n("soluteMass"), solvent=pos("solventMass"), factor=pos("equivalentFactor"); return result(["مولاریته",mol/vol,"mol/L"],["مولالیته",mol/solvent,"mol/kg"],["نرمالیته",mol/vol*factor,"eq/L"],["غلظت جرمی",mass/vol,"g/L"]); }
+        case "dilution": { const c1=n("initialMolarity"),v1=pos("initialVolume"),v2=pos("finalVolume"); if(v2<v1) throw new Error("حجم نهایی نباید از حجم اولیه کمتر باشد."); return result(["غلظت نهایی",c1*v1/v2,"mol/L"],["حجم حلال افزوده‌شده",v2-v1,"L"],["مول حل‌شونده ثابت",c1*v1,"mol"]); }
+        case "concentrationPercent": { const m=n("soluteMass"),ms=pos("solutionMass"),vol=n("soluteVolume"),vs=pos("solutionVolume"); return result(["درصد جرمی",m/ms*100,"% w/w"],["درصد حجمی",vol/vs*100,"% v/v"],["غلظت جرمی",m/(vs/1000),"g/L"]); }
+        case "ph": { const c=pos("acidConcentration"), acid=v.acidKind!=="base", ph=acid?-Math.log10(c):14+Math.log10(c); return result(["pH",ph],["pOH",14-ph],["ماهیت",ph<7?"اسیدی":ph>7?"بازی":"خنثی"],["فرض", "دمای ۲۵°C و رفتار ایده‌آل"]); }
+        case "weakAcid": { const c=pos("weakConcentration"),k=pos("equilibriumK"); const x=(-k+Math.sqrt(k*k+4*k*c))/2; const isAcid=v.acidKind!=="base", ph=isAcid?-Math.log10(x):14+Math.log10(x); return result(["غلظت یونش‌یافته",x,"mol/L"],["درصد یونش",x/c*100,"%"],["pH تقریبی",ph],["pOH تقریبی",14-ph],["فرض", "اسید/باز تک‌پروتونی و تقریب محلول رقیق"]); }
+        case "waterEquilibrium": { const kw=pos("waterKw"),h=pos("waterHydrogen"),oh=pos("waterHydroxide"); return result(["Kw واردشده",kw],["[H+][OH-]",h*oh],["pH",-Math.log10(h)],["pOH",-Math.log10(oh)],["رابطه", "Kw = [H+][OH-]"]); }
+        case "buffer": { const pka=n("bufferPka"),b=pos("baseMoles"),a=pos("acidMoles"); return result(["pH بافر",pka+Math.log10(b/a)],["نسبت باز به اسید",b/a],["رابطه", "pH = pKa + log(nباز/nاسید)"]); }
+        case "equilibrium": { const k=pos("equilibriumK"),t=pos("gasTemperature"),dn=n("gasDeltaN"); return result(["Kc",k],["Kp",k*Math.pow(0.082057*t,dn)],["دما",t,"K"],["Δn گازی",dn]); }
+        case "gasIdeal": { const p=n("gasPressure"),vol=pos("gasVolume"),mol=pos("gasMoles"),t=pos("gasTemperature"); return result(["PV",p*vol,"J"],["فشار محاسبه‌شده",mol*R*t/vol,"Pa"],["حجم محاسبه‌شده",mol*R*t/p,"m³"],["دما محاسبه‌شده",p*vol/(mol*R),"K"]); }
+        case "gasCombined": { const p1=pos("initialPressure"),v1=pos("initialVolume"),t1=pos("initialTemperature"),p2=pos("finalPressure"),v2=pos("finalVolume"),t2=pos("finalTemperature"); return result(["P1V1/T1",p1*v1/t1],["P2V2/T2",p2*v2/t2],["فشار نهایی سازگار",p1*v1*t2/(t1*v2)]); }
+        case "gasDalton": { const p=pos("totalPressure"),x=n("gasMoleFraction"); if(x<0||x>1) throw new Error("کسر مولی باید بین صفر و یک باشد."); return result(["فشار جزئی",p*x,"Pa"],["کسر مولی",x],["سهم سایر گازها",p*(1-x),"Pa"]); }
+        case "gasVanDerWaals": { const a=pos("vdwA"),b=pos("vdwB"),mol=pos("gasMoles"),vol=pos("vdwVolume"),t=pos("gasTemperature"); if(vol<=mol*b) throw new Error("حجم باید از nb بزرگ‌تر باشد."); return result(["فشار واندروالس",(mol*0.082057*t/(vol-mol*b)-a*mol*mol/(vol*vol))*101325,"Pa (با a بر حسب L²·atm/mol² و b بر حسب L/mol)"],["حجم مولی",vol/mol,"L/mol"]); }
+        case "balance": return result(["واکنش موازنه‌شده",balanceEquation(v.reaction)]);
+        case "stoichiometry": { const balanced=balanceEquation(v.reaction); const a=pos("reactantMolesA"),ca=pos("reactantCoeffA"),b=pos("reactantMolesB"),cb=pos("reactantCoeffB"); const halves=balanced.split("→"),firstProduct=halves[1].split("+")[0].trim(),product=firstProduct.replace(/^\d+/,""); const coefficient=Number(firstProduct.match(/^\d+/)?.[0]||1); const extentA=a/ca,extentB=b/cb,extent=Math.min(extentA,extentB),productMol=extent*coefficient,mm=molarMass(product); return result(["واکنش موازنه‌شده",balanced],["واکنش‌دهنده محدودکننده",extentA<extentB?"اول":extentB<extentA?"دوم":"هر دو به نسبت استوکیومتری"],["مول نظری فرآورده اول",productMol,"mol"],["جرم مولی فرآورده اول",mm,"g/mol"],["جرم نظری فرآورده اول",productMol*mm,"g"],["محدودیت", "این محاسبه برای واکنش با یک فرآورده انجام می‌شود."]); }
+        case "yield": { const th=pos("theoreticalMass"),act=pos("actualMass"); return result(["درصد بازده",act/th*100,"%"],["جرم محصول ازدست‌رفته نسبت به نظری",th-act,"g"]); }
+        case "thermochemistry": { const hr=n("enthalpyReactants"),hp=n("enthalpyProducts"),steps=parseList(v.hessSteps); return result(["ΔH واکنش",hp-hr,"kJ"],["مجموع گام‌های قانون هس",steps.reduce((a,b)=>a+b,0),"kJ"]); }
+        case "gibbs": { const dh=n("deltaH"),ds=n("deltaS"),t=pos("chemTemperature"),dg=dh-t*ds/1000; return result(["ΔG",dg,"kJ/mol"],["جهت خودبه‌خودی در شرایط داده‌شده",dg<0?"مساعد":dg>0?"نامساعد":"در تعادل"],["دما",t,"K"]); }
+        case "kinetics": { const dc=n("concentrationChange"),t=pos("reactionTime"),order=n("rateOrder"),k=n("rateConstant"); return result(["سرعت متوسط",Math.abs(dc)/t,"mol·L⁻¹·s⁻¹"],["ثابت سرعت واردشده",k],["مرتبه واکنش",order]); }
+        case "multiStepKinetics": { const a0=pos("initialConcentration"),k1=pos("stepK1"),k2=pos("stepK2"),t=pos("reactionTime"); if(Math.abs(k1-k2)<1e-12) throw new Error("برای این رابطه، دو ثابت سرعت نباید برابر باشند."); const A=a0*Math.exp(-k1*t),B=a0*k1/(k2-k1)*(Math.exp(-k1*t)-Math.exp(-k2*t)),C=a0-A-B; return result(["غلظت A",A,"M"],["غلظت حدواسط B",B,"M"],["غلظت محصول C",C,"M"],["مجموع غلظت‌ها",A+B+C,"M"]); }
+        case "arrhenius": { const k1=pos("rateConstant1"),k2=pos("rateConstant2"),t1=pos("temperature1"),t2=pos("temperature2"); if(t1===t2) throw new Error("دو دما نباید برابر باشند."); const ea=R*Math.log(k2/k1)/(1/t1-1/t2); return result(["انرژی فعال‌سازی",ea/1000,"kJ/mol"],["ln(k2/k1)",Math.log(k2/k1)]); }
+        case "electrochemistry": { const ec=n("electronCount"),t=pos("chemTemperature"),e0=n("cathodePotential")-n("anodePotential"),dg=-ec*96485*e0/1000; return result(["پتانسیل استاندارد سلول",e0,"V"],["ΔG استاندارد",dg,"kJ/mol"],["ثابت تعادل تقریبی",Math.exp(ec*96485*e0/(R*t))]); }
+        case "faraday": { const I=pos("currentAmp"),t=pos("electrolysisTime"),z=pos("electronCount"),m=pos("electroMolarMass"); const q=I*t, mass=q*m/(z*96485); return result(["بار الکتریکی",q,"C"],["جرم رسوب نظری",mass,"g"],["مول الکترون",q/96485,"mol"]); }
+        case "oxidation": { const atoms=parseChemicalFormula(v.oxidationFormula); const fixed={H:1,O:-2,F:-1,Na:1,K:1,Mg:2,Ca:2,Al:3,Cl:-1}; const unknown=Object.keys(atoms).filter(sym=>fixed[sym]===undefined); const known=Object.entries(atoms).reduce((a,[sym,count])=>a+(fixed[sym]??0)*count,0); const unknownCount=unknown.reduce((a,sym)=>a+atoms[sym],0); return result(["ترکیب",v.oxidationFormula],["عدد اکسایش میانگین عنصر(های) نامشخص",unknownCount?(-known/unknownCount):"همه عناصر با قواعد ساده مشخص شدند"],["عناصر متغیر",unknown.join(", ")||"ندارد"],["فرض", "ترکیب خنثی و قواعد معمول H، O، F و فلزهای گروه اول/دوم"]); }
+        case "empirical": { const masses={C:n("carbonMass"),H:n("hydrogenMass"),O:n("oxygenMass"),N:n("nitrogenMass")}; const mol={C:masses.C/12.011,H:masses.H/1.008,O:masses.O/15.999,N:masses.N/14.007}; const nonzero=Object.values(mol).filter(x=>x>0); if(!nonzero.length) throw new Error("حداقل جرم یکی از عناصر را وارد کن."); const min=Math.min(...nonzero); const ratios=Object.fromEntries(Object.entries(mol).map(([k,x])=>[k,x?x/min:0])); let factor=1,best=Infinity; for(let m=1;m<=12;m++){const err=Object.values(ratios).filter(x=>x>0).reduce((a,x)=>a+Math.abs(x*m-Math.round(x*m)),0);if(err<best){best=err;factor=m;}} const empirical=Object.entries(ratios).filter(([k,x])=>x>0).map(([k,x])=>k+(Math.round(x*factor)>1?Math.round(x*factor):"")).join(""); const mm=n("empiricalMolarMass"); return result(["نسبت مولی تقریبی",Object.entries(ratios).map(([k,x])=>`${k}:${fmt(x)}`).join(" | ")],["فرمول تجربی تقریبی",empirical||"نامشخص"],["جرم مولی فرمول تجربی",molarMass(empirical||"H2O"),"g/mol"],["ضریب فرمول مولکولی",mm>0?mm/molarMass(empirical||"H2O"):"وارد نشده"]); }
+        case "beerLambert": { const a=n("absorbance"),eps=pos("molarAbsorptivity"),l=pos("pathLength"); return result(["غلظت",a/(eps*l),"mol/L"],["جذب نوری",a],["قانون", "A = εcl"]); }
+        case "solubility": { const c=pos("cationConcentration"),a=pos("anionConcentration"),x=pos("ionCationPower"),y=pos("ionAnionPower"); return result(["Qsp",Math.pow(c,x)*Math.pow(a,y)],["وضعیت", "برای تعیین رسوب، Qsp را با Ksp همان نمک مقایسه کن."]); }
+        case "commonIon": { const k=pos("solubilityKsp"),c=n("commonIonConcentration"),m=pos("saltCationStoich"),a=pos("saltAnionStoich"); if(m!==1||a!==1) return result(["Ksp",k],["توضیح", "حل مستقیم اثر یون مشترک در این نسخه برای نمک ۱:۱ (مانند AB) محاسبه می‌شود."]); const s=(-c+Math.sqrt(c*c+4*k))/2; const pure=Math.sqrt(k); return result(["انحلال‌پذیری بدون یون مشترک",pure,"mol/L"],["انحلال‌پذیری با یون مشترک",s,"mol/L"],["کاهش نسبی انحلال‌پذیری",(1-s/pure)*100,"%"]); }
+        case "colligative": { const m=pos("molality"),i=pos("vanthoff"),kb=pos("boilingConstant"),kf=pos("freezingConstant"); return result(["افزایش نقطه جوش ΔTb",i*kb*m,"K"],["کاهش نقطه انجماد ΔTf",i*kf*m,"K"]); }
+        case "bonding": { const d=Math.abs(n("electronegativityA")-n("electronegativityB")); const labels={ionic:"پیوند یونی: جاذبه میان یون‌ها",covalent:"پیوند کووالانسی: اشتراک الکترون",metallic:"پیوند فلزی: الکترون‌های گسترده",hydrogen:"پیوند هیدروژنی: جاذبه قوی بین مولکولی",dipole:"نیروی دوقطبی-دوقطبی",dispersion:"نیروی پراکندگی لاندن"}; return result(["نوع",labels[v.bondType]],["اختلاف الکترونگاتیوی",d],["برداشت تقریبی",d>1.7?"قطبیت یونی قابل توجه":d>0.4?"کووالانسی قطبی":"کووالانسی کم‌قطب/ناقطبی"]); }
+        case "lewis": { const atoms=parseChemicalFormula(v.moleculeFormula); const valence={H:1,He:2,Li:1,Be:2,B:3,C:4,N:5,O:6,F:7,Ne:8,Na:1,Mg:2,Al:3,Si:4,P:5,S:6,Cl:7,Ar:8}; const total=Object.entries(atoms).reduce((sum,[sym,count])=>sum+(valence[sym]??0)*count,0); return result(["فرمول",v.moleculeFormula],["مجموع الکترون‌های ظرفیت",total],["تعداد اتم‌ها",Object.values(atoms).reduce((a,b)=>a+b,0)],["راهنمای رسم", "ابتدا اسکلت پیوندی را رسم کن؛ سپس جفت‌های پیوندی و ناپیوندی را طوری توزیع کن که قاعده هشت‌تایی (با استثناها) رعایت شود."],["محدودیت", "ساختار لوویس دقیق برای همه ترکیب‌ها به بار، اتصال اتم‌ها و استثناهای هشت‌تایی نیاز دارد."]); }
+        case "vsepr": { const b=Math.round(n("bondedAtoms")),l=Math.round(n("lonePairs")),total=b+l; const names={2:"خطی (حدود 180°)",3:l===0?"مثلثی مسطح (120°)":l===1?"خمیده (کمتر از 120°)":"هندسه سه‌جفتی",4:l===0?"چهاروجهی (109.5°)":l===1?"هرمی سه‌وجهی (حدود 107°)":l===2?"خمیده (حدود 104.5°)":"آرایش چهاروجهی",5:"دوهرمی مثلثی؛ شکل به جفت‌های تنها وابسته است",6:"هشت‌وجهی؛ شکل به جفت‌های تنها وابسته است"}; return result(["نماد VSEPR",`AX${b}${l?`E${l}`:""}`],["هندسه تقریبی",names[total]||"برای این تعداد، مدل ساده کافی نیست."],["اتم مرکزی",v.centralElement],["نکته", "جفت‌های ناپیوندی معمولاً زاویه پیوند را کاهش می‌دهند."]); }
+        case "isomerCheck": { const a=parseChemicalFormula(v.isomerA),b=parseChemicalFormula(v.isomerB); const same=JSON.stringify(Object.entries(a).sort())===JSON.stringify(Object.entries(b).sort()); return result(["فرمول اول",v.isomerA],["فرمول دوم",v.isomerB],["فرمول مولکولی یکسان",same?"بله":"خیر"],["نتیجه",same?"ممکن است ایزومر باشند؛ تفاوت اتصال اتم‌ها باید بررسی شود.":"این دو ترکیب ایزومر ساختاری یکدیگر نیستند."]); }
+        case "organic": { const f=String(v.organicFormula).toUpperCase(); const groups=[[/COOH|CO2H/,"کربوکسیلیک اسید"],[/COO/,"استر"],[/CHO$/,"آلدهید"],[/COC|O/,"دارای پیوند C-O؛ برای تشخیص دقیق‌تر ساختار لازم است"],[/CO/,"کربونیل (کتون/آلدهید؛ نیازمند جایگاه گروه)"],[/OH/,"الکل/فنول"],[/NH2|NH/,"آمین"],[/C=C/,"آلکن"],[/C#C/,"آلکین"]]; const found=groups.filter(([re])=>re.test(f)).map(x=>x[1]); return result(["ورودی",v.organicFormula],["گروه‌های احتمالی",found.join("، ")||"از متن واردشده قابل تشخیص نیست"],["محدودیت", "نام‌گذاری رسمی IUPAC و ایزومری نیازمند ساختار دقیق مولکولی است."]); }
+        case "spectroscopy": { const lam=pos("spectralWavelength")*1e-9, freq=String(v.spectralFrequency).trim()?n("spectralFrequency"):CONSTANTS.c/lam; return result(["بسامد",freq,"Hz"],["انرژی فوتون",CONSTANTS.h*freq,"J"],["انرژی مولی فوتون",CONSTANTS.h*freq*NA/1000,"kJ/mol"]); }
+        case "phase": { const t=pos("phaseTemperature"),p=pos("phasePressure"),tt=pos("tripleTemperature"),tc=pos("criticalTemperature"); return result(["نسبت دما به نقطه سه‌گانه",t/tt],["نسبت دما به دمای بحرانی",t/tc],["فشار واردشده",p,"Pa"],["توضیح", "برای تعیین فاز واقعی، داده‌های ماده و منحنی تعادل فازی لازم است."]); }
+        case "moleculeModel": { const atoms=parseChemicalFormula(v.moleculeFormula); return result(["فرمول",v.moleculeFormula],["ترکیب اتمی",Object.entries(atoms).map(([s,c])=>`${s}: ${c}`).join(" | ")],["تعداد کل اتم‌ها",Object.values(atoms).reduce((a,b)=>a+b,0)],["جرم مولی",molarMass(v.moleculeFormula),"g/mol"],["نمایش ساختاری", "برای مدل سه‌بعدی دقیق، اتصال اتم‌ها و آرایش فضایی باید مشخص باشد."]); }
+        default: throw new Error("نوع محاسبه شیمی شناخته‌شده نیست.");
+    }
+}
 
 /* =========================================================
    MATHEMATICS CALCULATIONS
@@ -2006,6 +2341,29 @@ function Graph({ expression, xmin, xmax }) {
     );
 }
 
+function LewisStructure({ formula }) {
+    const models={H2O:{atoms:[{x:150,y:110,s:"O"},{x:75,y:160,s:"H"},{x:225,y:160,s:"H"}],bonds:[[0,1],[0,2]],dots:[[150,65],[150,80]]},NH3:{atoms:[{x:150,y:110,s:"N"},{x:70,y:175,s:"H"},{x:230,y:175,s:"H"},{x:150,y:35,s:"H"}],bonds:[[0,1],[0,2],[0,3]],dots:[[135,75],[165,75]]},CH4:{atoms:[{x:150,y:110,s:"C"},{x:70,y:45,s:"H"},{x:230,y:45,s:"H"},{x:70,y:180,s:"H"},{x:230,y:180,s:"H"}],bonds:[[0,1],[0,2],[0,3],[0,4]],dots:[]},CO2:{atoms:[{x:70,y:110,s:"O"},{x:150,y:110,s:"C"},{x:230,y:110,s:"O"}],bonds:[[0,1],[1,2]],dots:[[55,75],[85,75],[215,75],[245,75]]}};
+    const key=String(formula||"").replace(/\s/g,"");const model=models[key];if(!model)return <p className="calc-subtitle">نمایش لوویس تصویری در این نسخه برای H₂O، NH₃، CH₄ و CO₂ آماده است؛ برای فرمول‌های دیگر تعداد الکترون‌های ظرفیت در نتیجه محاسبه می‌شود.</p>;
+    return <div className="molecule-stage"><svg viewBox="0 0 300 220" role="img" aria-label={`ساختار لوویس ${key}`}>{model.bonds.map(([a,b],i)=><line key={i} x1={model.atoms[a].x} y1={model.atoms[a].y} x2={model.atoms[b].x} y2={model.atoms[b].y} stroke="currentColor" strokeWidth="3"/>)}{model.dots.map(([x,y],i)=><g key={i}><circle cx={x-4} cy={y} r="3" fill="currentColor"/><circle cx={x+4} cy={y} r="3" fill="currentColor"/></g>)}{model.atoms.map((a,i)=><text key={i} x={a.x} y={a.y+6} textAnchor="middle" fontSize="22" fill="currentColor" fontWeight="700">{a.s}</text>)}</svg></div>;
+}
+
+function MoleculeModel({ formula }) {
+    const [display,setDisplay]=useState("ball");
+    const models = {
+        H2O:{atoms:[{x:150,y:95,s:"O"},{x:85,y:155,s:"H"},{x:215,y:155,s:"H"}],bonds:[[0,1],[0,2]]},
+        CO2:{atoms:[{x:70,y:120,s:"O"},{x:150,y:120,s:"C"},{x:230,y:120,s:"O"}],bonds:[[0,1],[1,2]]},
+        CH4:{atoms:[{x:150,y:120,s:"C"},{x:80,y:65,s:"H"},{x:220,y:65,s:"H"},{x:80,y:180,s:"H"},{x:220,y:180,s:"H"}],bonds:[[0,1],[0,2],[0,3],[0,4]]},
+        NH3:{atoms:[{x:150,y:110,s:"N"},{x:80,y:175,s:"H"},{x:220,y:175,s:"H"},{x:150,y:35,s:"H"}],bonds:[[0,1],[0,2],[0,3]]},
+        O2:{atoms:[{x:105,y:120,s:"O"},{x:195,y:120,s:"O"}],bonds:[[0,1]]},
+        N2:{atoms:[{x:105,y:120,s:"N"},{x:195,y:120,s:"N"}],bonds:[[0,1]]},
+        HCl:{atoms:[{x:105,y:120,s:"H"},{x:195,y:120,s:"Cl"}],bonds:[[0,1]]},
+    };
+    const key=String(formula||"").replace(/\s/g,""); const model=models[key];
+    if(!model) return <p className="calc-subtitle">برای نمایش توپ‌ومیله، فعلاً فرمول‌های H₂O، CO₂، CH₄، NH₃، O₂، N₂ و HCl پشتیبانی می‌شوند.</p>;
+    const colors={H:"#f8fafc",C:"#374151",N:"#2563eb",O:"#dc2626",Cl:"#16a34a"};
+    return <div className="molecule-stage"><div className="calc-actions"><button className={`calc-button ${display==="ball"?"primary":"secondary"}`} onClick={()=>setDisplay("ball")}>توپ و میله</button><button className={`calc-button ${display==="space"?"primary":"secondary"}`} onClick={()=>setDisplay("space")}>فضای پرشده</button></div><svg className={display==="space"?"molecule-space":"molecule-ball"} viewBox="0 0 300 230" role="img" aria-label={`مدل مولکولی ${key}`}>{display==="ball"&&model.bonds.map(([a,b],i)=><line key={i} x1={model.atoms[a].x} y1={model.atoms[a].y} x2={model.atoms[b].x} y2={model.atoms[b].y} stroke="currentColor" strokeWidth="9" strokeLinecap="round"/>)}{model.atoms.map((a,i)=><g key={i}><circle cx={a.x} cy={a.y} r={display==="space"?(a.s==="H"?43:53):(a.s==="H"?19:25)} fill={colors[a.s]||"#a78bfa"} stroke="#64748b" strokeWidth="2" opacity={display==="space"?0.9:1}/>{display==="ball"&&<text x={a.x} y={a.y+5} textAnchor="middle" fontSize="14" fill={a.s==="H"?"#111827":"white"} fontWeight="700">{a.s}</text>}</g>)}</svg><p>{key} | {display==="space"?"مدل فضای پرشده شماتیک":"مدل توپ‌ومیله شماتیک"}</p></div>;
+}
+
 /* =========================================================
    MAIN CALCULATOR
 ========================================================= */
@@ -2018,6 +2376,7 @@ export default function Calculator() {
     const [error, setError] = useState("");
     const [history, setHistory] = useState([]);
     const [showHistory, setShowHistory] = useState(false);
+    const [selectedElement, setSelectedElement] = useState(8);
 
     const currentInputs = INPUTS[category]?.[type] || [];
 
@@ -2051,6 +2410,8 @@ export default function Calculator() {
                 output = calculatePhysics(type, values);
             } else if (category === "advancedPhysics") {
                 output = calculateAdvancedPhysics(type, values);
+            } else if (category === "chemistry") {
+                output = calculateChemistry(type, values);
             } else {
                 output = calculateMath(category, type, values);
             }
@@ -2092,6 +2453,8 @@ export default function Calculator() {
     };
 
     const isGraph = category === "functions" && type === "graph";
+    const isPeriodicTable = category === "chemistry" && type === "periodicTable";
+    const selectedElementData = ELEMENTS[selectedElement - 1];
 
     return (
         <div className="calculator-page" dir="rtl">
@@ -2410,6 +2773,24 @@ export default function Calculator() {
                         font-size: 16px;
                     }
                 }
+
+                .periodic-table-scroll { width:100%; overflow-x:auto; } .periodic-grid { display:grid; grid-template-columns:repeat(18,minmax(38px,1fr)); grid-template-rows:repeat(9,58px); gap:4px; min-width:760px; padding:8px 0; }
+                .element-cell { border:1px solid var(--calc-border); border-radius:7px; padding:3px 1px; display:flex; flex-direction:column; align-items:center; justify-content:center; gap:1px; background:#eef2ff; color:#202338; cursor:pointer; min-width:0; }
+                .element-cell b { font-size:14px; } .element-cell small { font-size:8px; line-height:1.2; }
+                .element-cell.selected { outline:3px solid var(--calc-primary); outline-offset:1px; }
+                .element-cell.alkali,.element-cell.alkaline { background:#ffe5d9; } .element-cell.transition { background:#ffe9b8; }
+                .element-cell.metalloid { background:#d8f3dc; } .element-cell.nonmetal,.element-cell.halogen { background:#dbeafe; }
+                .element-cell.noble { background:#eadcff; } .element-cell.lanthanoid,.element-cell.actinoid { background:#fce7f3; }
+                .element-cell.post { background:#e5e7eb; }
+                .element-detail { margin-top:16px; padding:16px; border:1px solid var(--calc-border); border-radius:12px; display:flex; gap:18px; align-items:center; flex-wrap:wrap; }
+                .element-symbol-large { width:82px; height:82px; display:grid; place-items:center; border-radius:14px; background:var(--calc-primary-soft); color:var(--calc-primary); font-size:34px; font-weight:900; }
+                .element-detail h3 { margin:0 0 8px; } .element-detail p { margin:5px 0; overflow-wrap:anywhere; }
+                .atom-model-wrap { position:relative; width:440px; height:440px; max-width:100%; margin:0 auto; display:grid; place-items:center; }
+                .atom-nucleus { position:absolute; z-index:2; width:48px; height:48px; border-radius:50%; display:grid; place-items:center; background:#f97316; color:white; font-weight:900; }
+                .atom-shell { position:absolute; border:1px solid #8b91a8; border-radius:50%; }
+                .shell-electron { position:absolute; top:50%; left:50%; width:9px; height:9px; margin:-4px; border-radius:50%; background:#2563eb; }
+                .shell-label { position:absolute; top:3px; left:50%; font-size:10px; color:var(--calc-muted); }
+                .molecule-stage { text-align:center; } .molecule-stage svg { width:min(100%,360px); height:auto; } .molecule-stage p { color:var(--calc-muted); } .molecule-ball { transform:perspective(600px) rotateX(12deg) rotateY(-8deg); } .molecule-space { transform:perspective(600px) rotateX(12deg) rotateY(-8deg); } .phase-diagram { width:min(100%,560px); height:auto; display:block; margin:0 auto; }
             `}</style>
 
             <div className="calc-container">
@@ -2464,7 +2845,25 @@ export default function Calculator() {
                     </select>
                 </section>
 
-                <section className="calc-card">
+                {isPeriodicTable && (
+                    <section className="calc-card">
+                        <h2 className="calc-section-title">جدول تناوبی عناصر</h2>
+                        <p className="calc-subtitle">روی هر عنصر بزن تا مشخصات، گروه، دوره، بلوک و آرایش الکترونی آن را ببینی.</p>
+                        <div className="periodic-table-scroll"><div className="periodic-grid">
+                            {ELEMENTS.map((el) => {
+                                const col = el.family === "lanthanoid" ? el.z - 54 : el.family === "actinoid" ? el.z - 86 : el.group;
+                                const row = el.family === "lanthanoid" ? 8 : el.family === "actinoid" ? 9 : el.period;
+                                return <button key={el.z} className={`element-cell ${el.family} ${selectedElement===el.z?"selected":""}`} style={{gridColumn:col,gridRow:row}} onClick={()=>setSelectedElement(el.z)} title={`${el.name} (${el.symbol})`}><small>{el.z}</small><b>{el.symbol}</b><small>{el.mass}</small></button>;
+                            })}
+                        </div></div>
+                        <div className="element-detail">
+                            <div className="element-symbol-large">{selectedElementData.symbol}</div>
+                            <div><h3>{selectedElementData.name}</h3><p>عدد اتمی: {selectedElementData.z} | جرم اتمی: {selectedElementData.mass} u</p><p>گروه: {selectedElementData.group} | دوره: {selectedElementData.period} | بلوک: {selectedElementData.block}</p><p>دسته: {({alkali:"فلز قلیایی",alkaline:"فلز قلیایی خاکی",transition:"فلز واسطه",post:"فلز پس‌واسطه",metalloid:"شبه‌فلز",nonmetal:"نافلز",halogen:"هالوژن",noble:"گاز نجیب",lanthanoid:"لانتانید",actinoid:"اکتینید"})[selectedElementData.family]}</p><p>آرایش الکترونی: {configText(electronConfiguration(selectedElementData.z))}</p></div>
+                        </div>
+                    </section>
+                )}
+
+                {currentInputs.length > 0 && <section className="calc-card">
                     <h2 className="calc-section-title">ورودی‌ها</h2>
 
                     <div className="calc-fields">
@@ -2525,7 +2924,48 @@ export default function Calculator() {
                             {error}
                         </div>
                     )}
-                </section>
+                </section>}
+
+                {category === "chemistry" && ["electronConfig", "orbitalModel"].includes(type) && (
+                    <section className="calc-card">
+                        <h2 className="calc-section-title">مدل لایه‌ای اتم</h2>
+                        <div className="atom-model-wrap">
+                            <div className="atom-nucleus">{ELEMENTS[Math.max(0, Math.min(117, Number(values.atomicNumber || 1)-1))].symbol}</div>
+                            {Array.from({length:7},(_,index)=>{const z=Math.max(1,Math.min(118,Number(values.atomicNumber||1)));const shellCounts=electronShellCounts(z,Number(values.ionCharge||0));const count=shellCounts[index+1]||0;return <div key={index} className="atom-shell" style={{width:100+index*48,height:100+index*48}}><span className="shell-label">n={index+1}</span>{Array.from({length:count},(_,j)=><i key={j} className="shell-electron" style={{transform:`rotate(${j*360/Math.max(1,count)}deg) translateY(-${50+index*24}px)`}} />)}</div>;})}
+                        </div>
+                        <p className="calc-subtitle">مدل بور ساده‌شده است؛ مدل کوانتومی الکترون‌ها را با اوربیتال و احتمال توصیف می‌کند.</p>
+                    </section>
+                )}
+
+                {category === "chemistry" && type === "lewis" && (
+                    <section className="calc-card">
+                        <h2 className="calc-section-title">نمایش ساختار لوویس</h2>
+                        <LewisStructure formula={values.moleculeFormula} />
+                    </section>
+                )}
+
+                {category === "chemistry" && type === "moleculeModel" && (
+                    <section className="calc-card">
+                        <h2 className="calc-section-title">مدل مولکولی ساده</h2>
+                        <MoleculeModel formula={values.moleculeFormula} />
+                    </section>
+                )}
+                {category === "chemistry" && type === "phase" && (
+                    <section className="calc-card">
+                        <h2 className="calc-section-title">نمودار فازی شماتیک</h2>
+                        <svg viewBox="0 0 520 300" className="phase-diagram" role="img" aria-label="نمودار فازی شماتیک">
+                            <path d="M65 20 V250 H495" fill="none" stroke="currentColor" strokeWidth="2" />
+                            <path d="M85 235 C125 200 155 150 190 120 C255 75 330 55 440 48" fill="none" stroke="#2563eb" strokeWidth="3" />
+                            <path d="M190 120 C220 170 235 210 250 245" fill="none" stroke="#16a34a" strokeWidth="3" />
+                            <path d="M190 120 C260 120 330 105 440 48" fill="none" stroke="#dc2626" strokeWidth="3" />
+                            <circle cx="190" cy="120" r="5" fill="#d97706" /><circle cx="440" cy="48" r="5" fill="#d97706" />
+                            <text x="198" y="112" fill="currentColor" fontSize="12">نقطه سه‌گانه</text><text x="360" y="35" fill="currentColor" fontSize="12">نقطه بحرانی</text>
+                            <text x="105" y="80" fill="currentColor" fontSize="15">جامد</text><text x="285" y="195" fill="currentColor" fontSize="15">مایع</text><text x="405" y="180" fill="currentColor" fontSize="15">گاز</text>
+                            <text x="18" y="22" fill="currentColor" fontSize="12">فشار</text><text x="470" y="275" fill="currentColor" fontSize="12">دما</text>
+                        </svg>
+                        <p className="calc-subtitle">این نمودار شماتیک است و به ماده مشخصی تعلق ندارد؛ برای نمودار دقیق باید داده‌های تجربی ماده وارد شوند.</p>
+                    </section>
+                )}
 
                 {answers.length > 0 && (
                     <section className="calc-card">
