@@ -176,6 +176,7 @@ const MODES = {
         ["spectroscopy", "طیف‌سنجی مقدماتی"],
         ["phase", "نمودار فازی و نقطه‌های ویژه"],
         ["orbitalModel", "مدل اتمی بور و تراز انرژی"],
+        ["schrodingerModel", "مدل کوانتومی شرودینگر و ابر احتمال"],
         ["moleculeModel", "مدل مولکولی دوبعدی و توپ‌ومیله"],
     ],
 };
@@ -597,6 +598,7 @@ const INPUTS = {
         spectroscopy: [["spectralWavelength", "طول موج (nm)"], ["spectralFrequency", "بسامد (Hz)"]],
         phase: [["phaseTemperature", "دما (K)"], ["phasePressure", "فشار (Pa)"], ["tripleTemperature", "دمای نقطه سه‌گانه (K)"], ["criticalTemperature", "دمای بحرانی (K)"]],
         orbitalModel: [["atomicNumber", "عدد اتمی (۱ تا ۱۱۸)"], ["bohrN", "تراز n برای مدل بور"]],
+        schrodingerModel: [["schrodingerZ", "بار هسته‌ای مؤثر Z (برای اتم هیدروژن ۱)"], ["quantumN", "عدد کوانتومی اصلی n (۱ تا ۷)"], ["quantumL", "عدد کوانتومی فرعی l (۰ تا ۳)", "select", ["0", "1", "2", "3"]], ["quantumM", "عدد کوانتومی مغناطیسی m (از -l تا +l)"], ["quantumSpin", "عدد کوانتومی اسپین ms", "select", ["+1/2", "-1/2"]]],
         moleculeModel: [["moleculeFormula", "فرمول مولکولی", "text", "H2O"]],
     },
 };
@@ -1134,6 +1136,16 @@ function calculateChemistry(type,v) {
             if(type==="orbitalModel"){const level=Math.max(1,Math.min(7,Math.round(n("bohrN"))));return result(["عنصر",`${element.name} (${element.symbol})`],["تراز اصلی n",level],["انرژی تقریبی تراز",-13.6*z*z/(level*level),"eV (مدل هیدروژن‌مانند)"],["شعاع تقریبی بور",0.529*level*level/z,"Å (مدل هیدروژن‌مانند)"],["تذکر", "برای اتم‌های چندالکترونی، این انرژی‌ها فقط تقریب مدل ساده بور هستند."]);}
             const orbitalBoxes=conf.map(([nn,sub,count])=>{const capacity=sub==="s"?1:sub==="p"?3:sub==="d"?5:7;let left=count;const boxes=Array.from({length:capacity},()=>{if(left<=0)return "□";left--;return "↑";});for(let i=0;i<capacity&&left>0;i++){boxes[i]="↑↓";left--;}return `${nn}${sub} ${boxes.map(x=>`[${x}]`).join("")}`;}).join(" | ");
             return result(["عنصر",`${element.name} (${element.symbol})`],["تعداد الکترون",electronCount],["آرایش کامل",configText(conf)],["آرایش فشرده",short],["الکترون‌های ظرفیت (تقریبی)",valence],["لایه اصلی",highestShell],["زیرلایه‌ها",conf.map(([nn,sub,count])=>`${nn}${sub}: ${count}`).join(" | ")],["نمودار اوربیتال (شماتیک)",orbitalBoxes],["قاعده یون",charge>0?"الکترون‌ها از لایه با n بزرگ‌تر جدا می‌شوند.":charge<0?"الکترون‌ها به زیرلایه بعدی افزوده می‌شوند.":"اتم خنثی"]);
+        }
+        case "schrodingerModel": {
+            const z=pos("schrodingerZ"), nn=Math.round(pos("quantumN")), l=Math.round(number(v.quantumL)), m=Math.round(number(v.quantumM)), spin=String(v.quantumSpin||"+1/2");
+            if(nn<1||nn>7) throw new Error("عدد کوانتومی اصلی n باید بین ۱ تا ۷ باشد.");
+            if(!Number.isInteger(l)||l<0||l>3||l>=nn) throw new Error("عدد کوانتومی فرعی l باید از صفر تا n−۱ باشد و در این ابزار حداکثر ۳ است.");
+            if(!Number.isInteger(m)||m < -l || m > l) throw new Error("عدد کوانتومی مغناطیسی m باید بین −l و +l باشد.");
+            if(!["+1/2","-1/2"].includes(spin)) throw new Error("عدد کوانتومی اسپین معتبر نیست.");
+            const orbitalNames=["s","p","d","f"], orbital=orbitalNames[l], radial=nn-l-1, angular=l;
+            const energy=-13.605693*z*z/(nn*nn);
+            return result(["اعداد کوانتومی",`n=${nn}, l=${l}, m=${m}, ms=${spin}`],["نوع اوربیتال",`${nn}${orbital}`],["ظرفیت زیرلایه",2*(2*l+1),"الکترون"],["تعداد اوربیتال‌های زیرلایه",2*l+1],["گره‌های شعاعی",radial],["گره‌های زاویه‌ای",angular],["مجموع گره‌ها",nn-1],["انرژی هیدروژن‌مانند",energy,"eV (تقریب با Z مؤثر واردشده)"],["تذکر مدل", "نمایش ابر احتمال آموزشی و شماتیک است؛ برای اتم‌های چندالکترونی، انرژی واقعی به برهم‌کنش الکترون‌ها و تابع موج دقیق وابسته است."]);
         }
         case "moles": { const mm=molarMass(v.formula); const hasMass=String(v.sampleMass??"").trim()!==""; const mol=hasMass?n("sampleMass")/mm:positive(v.moleCount,"تعداد مول"); const actualMass=mol*mm; return result(["جرم مولی",mm,"g/mol"],["تعداد مول",mol,"mol"],["جرم نمونه",actualMass,"g"],["تعداد ذرات",mol*NA,"ذره"],["فرمول",v.formula]); }
         case "solution": { const mol=n("soluteMoles"), vol=pos("solutionVolume"), mass=n("soluteMass"), solvent=pos("solventMass"), factor=pos("equivalentFactor"); return result(["مولاریته",mol/vol,"mol/L"],["مولالیته",mol/solvent,"mol/kg"],["نرمالیته",mol/vol*factor,"eq/L"],["غلظت جرمی",mass/vol,"g/L"]); }
@@ -2790,6 +2802,14 @@ export default function Calculator() {
                 .atom-shell { position:absolute; border:1px solid #8b91a8; border-radius:50%; }
                 .shell-electron { position:absolute; top:50%; left:50%; width:9px; height:9px; margin:-4px; border-radius:50%; background:#2563eb; }
                 .shell-label { position:absolute; top:3px; left:50%; font-size:10px; color:var(--calc-muted); }
+                .schrodinger-layout { display:grid; grid-template-columns:minmax(0,1.3fr) minmax(220px,.7fr); gap:18px; align-items:center; }
+                .schrodinger-visual { background:var(--calc-primary-soft); border:1px solid var(--calc-border); border-radius:16px; padding:10px; min-width:0; }
+                .schrodinger-visual svg { width:100%; height:auto; display:block; }
+                .schrodinger-info { display:grid; grid-template-columns:repeat(2,minmax(0,1fr)); gap:10px; }
+                .schrodinger-info div { padding:12px; border:1px solid var(--calc-border); border-radius:12px; display:flex; flex-direction:column; gap:6px; }
+                .schrodinger-info b { color:var(--calc-muted); font-size:12px; }
+                .schrodinger-info strong { font-size:18px; }
+                @media(max-width:650px){ .schrodinger-layout{grid-template-columns:1fr;} }
                 .molecule-stage { text-align:center; } .molecule-stage svg { width:min(100%,360px); height:auto; } .molecule-stage p { color:var(--calc-muted); } .molecule-ball { transform:perspective(600px) rotateX(12deg) rotateY(-8deg); } .molecule-space { transform:perspective(600px) rotateX(12deg) rotateY(-8deg); } .phase-diagram { width:min(100%,560px); height:auto; display:block; margin:0 auto; }
             `}</style>
 
@@ -2936,6 +2956,41 @@ export default function Calculator() {
                         <p className="calc-subtitle">مدل بور ساده‌شده است؛ مدل کوانتومی الکترون‌ها را با اوربیتال و احتمال توصیف می‌کند.</p>
                     </section>
                 )}
+
+                {category === "chemistry" && type === "schrodingerModel" && (() => {
+                    const nn=Math.max(1,Math.min(7,Math.round(Number(values.quantumN)||1)));
+                    const l=Math.max(0,Math.min(3,Math.round(Number(values.quantumL)||0)));
+                    const m=Math.max(-l,Math.min(l,Math.round(Number(values.quantumM)||0)));
+                    const label=["s","p","d","f"][l];
+                    const angle=m===0?0:m>0?45:-45;
+                    return <section className="calc-card schrodinger-card">
+                        <h2 className="calc-section-title">مدل کوانتومی شرودینگر</h2>
+                        <p className="calc-subtitle">در این مدل، الکترون مسیر مشخصی دور هسته ندارد؛ تابع موج، احتمال یافتن الکترون را در فضا توصیف می‌کند.</p>
+                        <div className="schrodinger-layout">
+                            <div className="schrodinger-visual">
+                                <svg viewBox="0 0 360 280" role="img" aria-label={`نمای شماتیک ابر احتمال اوربیتال ${nn}${label}`}>
+                                    <defs>
+                                        <radialGradient id="sCloud"><stop offset="0%" stopColor="#60a5fa" stopOpacity=".9"/><stop offset="55%" stopColor="#3b82f6" stopOpacity=".45"/><stop offset="100%" stopColor="#3b82f6" stopOpacity="0"/></radialGradient>
+                                        <radialGradient id="pCloud"><stop offset="0%" stopColor="#a78bfa" stopOpacity=".9"/><stop offset="100%" stopColor="#8b5cf6" stopOpacity=".12"/></radialGradient>
+                                    </defs>
+                                    <g transform={`translate(180 135) rotate(${angle})`}>
+                                        {l===0 ? <><circle r={nn===1?52:78} fill="url(#sCloud)"/><circle r="4" fill="#f59e0b"/><circle r="30" fill="none" stroke="#60a5fa" strokeDasharray="3 5" opacity=".8"/></> : l===1 ? <><ellipse cx="0" cy="-48" rx="34" ry="78" fill="url(#pCloud)"/><ellipse cx="0" cy="48" rx="34" ry="78" fill="url(#pCloud)"/><circle r="5" fill="#f59e0b"/></> : l===2 ? <><ellipse cx="-40" cy="-40" rx="27" ry="55" transform="rotate(-45 -40 -40)" fill="url(#pCloud)"/><ellipse cx="40" cy="40" rx="27" ry="55" transform="rotate(-45 40 40)" fill="url(#pCloud)"/><ellipse cx="40" cy="-40" rx="27" ry="55" transform="rotate(45 40 -40)" fill="url(#pCloud)"/><ellipse cx="-40" cy="40" rx="27" ry="55" transform="rotate(45 -40 40)" fill="url(#pCloud)"/><circle r="5" fill="#f59e0b"/></> : <><ellipse cx="0" cy="-62" rx="22" ry="58" fill="url(#pCloud)"/><ellipse cx="0" cy="62" rx="22" ry="58" fill="url(#pCloud)"/><ellipse cx="-58" cy="0" rx="22" ry="42" transform="rotate(90 -58 0)" fill="url(#pCloud)"/><ellipse cx="58" cy="0" rx="22" ry="42" transform="rotate(90 58 0)" fill="url(#pCloud)"/><circle r="5" fill="#f59e0b"/></>}
+                                    </g>
+                                    <text x="180" y="260" textAnchor="middle" fill="currentColor" fontSize="12">هسته در مرکز؛ ناحیه‌های رنگی احتمال بیشتر را نشان می‌دهند</text>
+                                </svg>
+                            </div>
+                            <div className="schrodinger-info">
+                                <div><b>اوربیتال انتخابی</b><strong>{nn}{label}</strong></div>
+                                <div><b>n اصلی</b><strong>{nn}</strong></div>
+                                <div><b>l فرعی</b><strong>{l} ({label})</strong></div>
+                                <div><b>m مغناطیسی</b><strong>{m}</strong></div>
+                                <div><b>گره شعاعی</b><strong>{Math.max(0,nn-l-1)}</strong></div>
+                                <div><b>گره زاویه‌ای</b><strong>{l}</strong></div>
+                            </div>
+                        </div>
+                        <p className="calc-subtitle">شکل‌ها برای آموزش نوع کلی اوربیتال هستند و تابع موج عددی یا چگالی احتمال دقیق را رسم نمی‌کنند. اسپین نیز ویژگی کوانتومی ذاتی است و به معنای چرخش کلاسیکی الکترون نیست.</p>
+                    </section>;
+                })()}
 
                 {category === "chemistry" && type === "lewis" && (
                     <section className="calc-card">
