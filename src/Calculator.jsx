@@ -37,16 +37,7 @@ const CATEGORIES = [
     { id: "calculus", label: "حسابان", icon: "∫" },
     { id: "physics", label: "فیزیک", icon: "PHY" },
     { id: "advancedPhysics", label: "فیزیک پیشرفته", icon: "Ψ" },
-    { id: "astronomy", label: "نجوم", icon: "AST" },
-    { id: "advancedAstronomy", label: "نجوم پیشرفته", icon: "AST+" },
     { id: "chemistry", label: "شیمی و شیمی پیشرفته", icon: "CHEM" },
-    { id: "arabic", label: "عربی", icon: "ع" },
-    { id: "advancedArabic", label: "عربی پیشرفته", icon: "ض" },
-    { id: "persian", label: "فارسی", icon: "ف" },
-    { id: "advancedPersian", label: "فارسی پیشرفته", icon: "پ" },
-    { id: "english", label: "زبان انگلیسی", icon: "EN" },
-    { id: "advancedEnglish", label: "زبان پیشرفته", icon: "A+" },
-    { id: "advancedGeography", label: "جغرافیای پیشرفته", icon: "地" },
 ];
 
 const MODES = {
@@ -285,6 +276,8 @@ const MODES = {
         ["climate", "شاخص‌های اقلیمی"], ["dayLength", "طول روز تقریبی"],
         ["projection", "تبدیل مختصات و تصویر نقشه"],
     ],
+
+
 };
 
 /* =========================================================
@@ -750,7 +743,7 @@ const INPUTS = {
     arabic: {
         triliteral: [["root", "ریشه سه‌حرفی با فاصله یا بدون فاصله", "text", "ك ت ب"], ["bab", "باب ثلاثی مجرد", "select", ["نَصَرَ يَنْصُرُ", "ضَرَبَ يَضْرِبُ", "فَتَحَ يَفْتَحُ", "عَلِمَ يَعْلَمُ", "كَرُمَ يَكْرُمُ", "حَسِبَ يَحْسِبُ"]], ["person", "صیغه", "select", ["هو", "هي", "أنتَ", "أنتِ", "أنا", "نحن"]]],
         augmented: [["root", "ریشه سه‌حرفی", "text", "ك ت ب"], ["form", "باب ثلاثی مزید", "select", ["II فعّل", "III فاعل", "IV أفعل", "V تفعّل", "VI تفاعل", "VII انفعل", "VIII افتعل", "IX افعلّ", "X استفعل"]]],
-        verbTenses: [["root", "ریشه سه‌حرفی", "text", "ك ت ب"], ["tense", "زمان", "select", ["ماضی", "مضارع", "امر"]]],
+        verbTenses: [["root", "ریشه سه‌حرفی", "text", "ك ت ب"], ["tense", "زمان", "select", ["ماضی", "مضارع", "امر", "نهی"]], ["bab", "باب ثلاثی مجرد", "select", ["نَصَرَ يَنْصُرُ", "ضَرَبَ يَضْرِبُ", "فَتَحَ يَفْتَحُ", "عَلِمَ يَعْلَمُ", "كَرُمَ يَكْرُمُ", "حَسِبَ يَحْسِبُ"]]],
         nounDerivation: [["root", "ریشه سه‌حرفی", "text", "ك ت ب"], ["form", "باب", "select", ["I مجرد", "II فعّل", "III فاعل", "IV أفعل", "V تفعّل", "VI تفاعل", "VII انفعل", "VIII افتعل", "X استفعل"]]],
         verbVoice: [["verb", "فعل عربی", "text", "كَتَبَ" ]], grammarCase: [["sentenceText", "عبارت عربی", "text", "إنَّ الطالبَ مجتهدٌ"]],
         syntax: [["sentenceText", "جمله عربی", "text", "ذهبَ الطالبُ إلى المدرسةِ"]], translation: [["sentenceText", "متن عربی", "text", "العلم نورٌ"]],
@@ -811,6 +804,8 @@ const INPUTS = {
         dayLength: [["lat", "عرض جغرافیایی", "number"], ["declination", "میل خورشید به درجه", "number"]],
         projection: [["lat", "عرض جغرافیایی", "number"], ["lon", "طول جغرافیایی", "number"]],
     },
+
+
 };
 
 /* =========================================================
@@ -1420,6 +1415,44 @@ function cleanRoot(value) {
     if (letters.length !== 3) throw new Error("برای این ابزار یک ریشه سه‌حرفی وارد کن.");
     return letters;
 }
+function arabicConjugation(root, bab = "نَصَرَ يَنْصُرُ", form = "I مجرد") {
+    const [f, a, l] = root;
+    const p = arabicForm(root, form, bab);
+    const pastBase = p.past.slice(0, -1);
+    const past = [
+        ["هُوَ", p.past], ["هُمَا (مذکر)", pastBase + "َا"], ["هُمْ", pastBase + "ُوا"],
+        ["هِيَ", pastBase + "َتْ"], ["هُمَا (مؤنث)", pastBase + "َتَا"], ["هُنَّ", pastBase + "ْنَ"],
+        ["أَنْتَ", pastBase + "ْتَ"], ["أَنْتُمَا (مذکر)", pastBase + "ْتُمَا"], ["أَنْتُمْ", pastBase + "ْتُمْ"],
+        ["أَنْتِ", pastBase + "ْتِ"], ["أَنْتُمَا (مؤنث)", pastBase + "ْتُمَا"], ["أَنْتُنَّ", pastBase + "ْتُنَّ"], ["أَنَا", pastBase + "ْتُ"], ["نَحْنُ", pastBase + "ْنَا"],
+    ];
+    const mudBody = p.mud.slice(1).replace(/ُ$/, "");
+    const makeMud = (prefix, ending) => prefix + mudBody + ending;
+    const present = [
+        ["هُوَ", makeMud("ي", "ُ")], ["هُمَا (مذکر)", makeMud("ي", "َانِ")], ["هُمْ", makeMud("ي", "ُونَ")],
+        ["هِيَ", makeMud("ت", "ُ")], ["هُمَا (مؤنث)", makeMud("ت", "َانِ")], ["هُنَّ", makeMud("ي", "ْنَ")],
+        ["أَنْتَ", makeMud("ت", "ُ")], ["أَنْتُمَا (مذکر)", makeMud("ت", "َانِ")], ["أَنْتُمْ", makeMud("ت", "ُونَ")],
+        ["أَنْتِ", makeMud("ت", "ِينَ")], ["أَنْتُمَا (مؤنث)", makeMud("ت", "َانِ")], ["أَنْتُنَّ", makeMud("ت", "ْنَ")], ["أَنَا", makeMud("أ", "ُ")], ["نَحْنُ", makeMud("ن", "ُ")],
+    ];
+    let imperativeStem;
+    if (form === "I مجرد") {
+        const vowel = ({"نَصَرَ يَنْصُرُ":"ُ", "ضَرَبَ يَضْرِبُ":"ِ", "فَتَحَ يَفْتَحُ":"َ", "عَلِمَ يَعْلَمُ":"َ", "كَرُمَ يَكْرُمُ":"ُ", "حَسِبَ يَحْسِبُ":"ِ"})[bab] || "ُ";
+        imperativeStem = (vowel === "ُ" ? "اُ" : "اِ") + f + "ْ" + a + (bab === "فَتَحَ يَفْتَحُ" ? "َ" : vowel) + l + "ْ";
+    } else {
+        const stems = {
+            "II فعّل": `${f}َ${a}ِّ${l}ْ`, "III فاعل": `${f}َا${a}ِ${l}ْ`,
+            "IV أفعل": `أَ${f}ْ${a}ِ${l}ْ`, "V تفعّل": `تَ${f}َ${a}َّ${l}ْ`,
+            "VI تفاعل": `تَ${f}َ${a}َا${l}ْ`, "VII انفعل": `اِنْ${f}َ${a}ِ${l}ْ`,
+            "VIII افتعل": `اِ${f}ْتَ${a}ِ${l}ْ`, "IX افعلّ": `اِ${f}ْ${a}َ${l}َّ`,
+            "X استفعل": `اِسْتَ${f}ْ${a}ِ${l}ْ`,
+        };
+        imperativeStem = stems[form] || `${f}َ${a}ِّ${l}ْ`;
+    }
+    const imperativeBase = imperativeStem.replace(/ْ$/, "");
+    const imperatives = [["أَنْتَ", imperativeStem], ["أَنْتُمَا (مذکر)", imperativeBase + "َا"], ["أَنْتُمْ", imperativeBase + "ُوا"], ["أَنْتِ", imperativeBase + "ِي"], ["أَنْتُمَا (مؤنث)", imperativeBase + "َا"], ["أَنْتُنَّ", imperativeStem + "نَ"]];
+    const prohibitives = present.slice(6, 12).map(([person, verb]) => [person, "لَا " + verb.replace(/ُ$/, "ْ").replace(/َانِ$/, "َا").replace(/ُونَ$/, "ُوا").replace(/ِينَ$/, "ِي").replace(/ْنَ$/, "ْنَ")]);
+    return { past, present, imperatives, prohibitives, p };
+}
+
 function arabicForm(root, form, bab = "نَصَرَ يَنْصُرُ") {
     const [f,a,l] = root;
     const mujarrad = {
@@ -1577,6 +1610,33 @@ function calculateLanguage(category, type, v) {
             const root = cleanRoot(v.root);
             const form = type === "triliteral" ? "I مجرد" : (v.form || "II فعّل");
             const p = arabicForm(root, form, v.bab);
+            if (type === "verbTenses") {
+                const conjugated = arabicConjugation(root, v.bab, "I مجرد");
+                const tense = v.tense || "ماضی";
+                const selectedRows = tense === "ماضی"
+                    ? conjugated.past
+                    : tense === "مضارع"
+                        ? conjugated.present
+                        : tense === "امر"
+                            ? conjugated.imperatives
+                            : conjugated.prohibitives;
+                const selectedTitle = tense === "نهی" ? "صرف نهی (لا الناهية)" : `صرف ${tense}`;
+                return result(
+                    ["ریشه", root.join(" - ")],
+                    ["باب", "ثلاثی مجرد"],
+                    [selectedTitle, ""],
+                    ...selectedRows.map(([person, verb]) => [person, verb]),
+                    ["صرف امر (همه صیغه‌های مخاطب)", ""],
+                    ...conjugated.imperatives.map(([person, verb]) => [person, verb]),
+                    ["صرف نهی (همه صیغه‌های مخاطب)", ""],
+                    ...conjugated.prohibitives.map(([person, verb]) => [person, verb]),
+                    ["صرف ماضی (۱۴ صیغه)", ""],
+                    ...conjugated.past.map(([person, verb]) => [person, verb]),
+                    ["صرف مضارع (۱۴ صیغه)", ""],
+                    ...conjugated.present.map(([person, verb]) => [person, verb]),
+                    ["نکته", "این صرف برای فعل ثلاثی مجرد سالم و بر اساس باب انتخابی ساخته شده است. افعال معتل، مهموز و مضاعف به قواعد جداگانه نیاز دارند."]
+                );
+            }
             return result(["ریشه",root.join(" - ")],["باب",form],["باب مجرد انتخابی",v.bab || "—"],["ماضی (هو)",p.past],["مضارع (هو)",p.mud],["مصدرِ قیاسی",p.masdar],["اسم فاعلِ قالبی",`مُ${root[0]}ْ${root[1]}ِ${root[2]}`],["اسم مفعولِ قالبی",`مُ${root[0]}ْ${root[1]}َ${root[2]}`],["نکته","این خروجی الگوی صرفی آموزشی است؛ حرکت و مصدر فعل‌های مجرد ممکن است سماعی باشد و باید با واژه‌نامه تطبیق داده شود."]);
         }
         if (type === "verbVoice") return out("تحلیل آموزشی",`برای تشخیص مجهول، فعل ماضی معمولاً بر وزن فُعِلَ و مضارع بر وزن يُفْعَلُ می‌آید. فعل واردشده: ${v.verb || "—"}. تشخیص قطعی به باب و زمان وابسته است.`);
@@ -2062,6 +2122,171 @@ function Globe3D() {
 /* =========================================================
    MATHEMATICS CALCULATIONS
 ========================================================= */
+
+function tokenizeLogicFormula(source) {
+    const normalized = String(source)
+        .replace(/\bAND\b/gi, " ∧ ").replace(/\bOR\b/gi, " ∨ ")
+        .replace(/\bNOT\b/gi, " ¬ ").replace(/\bIMPLIES\b/gi, " → ")
+        .replace(/\bIFF\b/gi, " ↔ ")
+        .replace(/<=>|<->|↔|⇔/g, " ↔ ")
+        .replace(/->|=>|→|⇒/g, " → ")
+        .replace(/&&|∧/g, " ∧ ").replace(/\|\||∨/g, " ∨ ")
+        .replace(/[!~¬]/g, " ¬ ").replace(/[()]/g, (x) => ` ${x} `);
+    const tokens = normalized.match(/[A-Za-z][A-Za-z0-9_]*|[\u0600-\u06FF]+|[()¬∧∨→↔]/g) || [];
+    const compact = normalized.replace(/\s/g, "");
+    if (!tokens.length || tokens.join("").replace(/[()]/g, "") !== compact.replace(/[()]/g, "").replace(/[،,]/g, "")) {
+        throw new Error("فرمول منطقی نامعتبر است. از متغیرهای p، q، r و عملگرهای ¬، ∧، ∨، →، ↔ استفاده کن.");
+    }
+    return tokens;
+}
+
+function parseLogicFormula(source) {
+    const tokens = tokenizeLogicFormula(source);
+    let index = 0;
+    const peek = () => tokens[index];
+    const take = () => tokens[index++];
+    const parsePrimary = () => {
+        if (peek() === "¬") { take(); return { op: "not", value: parsePrimary() }; }
+        if (peek() === "(") {
+            take(); const node = parseIff();
+            if (take() !== ")") throw new Error("پرانتز بسته در فرمول پیدا نشد.");
+            return node;
+        }
+        const token = take();
+        if (!token || ["∧", "∨", "→", "↔", ")"].includes(token)) throw new Error("در فرمول، یک گزاره یا متغیر کم است.");
+        if (/^(true|درست)$/i.test(token)) return { op: "const", value: true };
+        if (/^(false|نادرست)$/i.test(token)) return { op: "const", value: false };
+        return { op: "var", name: token };
+    };
+    const parseAnd = () => { let node = parsePrimary(); while (peek() === "∧") { take(); node = { op: "and", left: node, right: parsePrimary() }; } return node; };
+    const parseOr = () => { let node = parseAnd(); while (peek() === "∨") { take(); node = { op: "or", left: node, right: parseAnd() }; } return node; };
+    const parseImplies = () => { let node = parseOr(); if (peek() === "→") { take(); node = { op: "implies", left: node, right: parseImplies() }; } return node; };
+    const parseIff = () => { let node = parseImplies(); while (peek() === "↔") { take(); node = { op: "iff", left: node, right: parseImplies() }; } return node; };
+    const ast = parseIff();
+    if (index !== tokens.length) throw new Error(`بخش اضافی در فرمول: ${tokens.slice(index).join(" ")}`);
+    return ast;
+}
+
+function evaluateLogicAst(node, assignment) {
+    if (node.op === "const") return node.value;
+    if (node.op === "var") {
+        if (!(node.name in assignment)) throw new Error(`برای گزاره ${node.name} مقدار تعیین نشده است.`);
+        return assignment[node.name];
+    }
+    if (node.op === "not") return !evaluateLogicAst(node.value, assignment);
+    const a = evaluateLogicAst(node.left, assignment), b = evaluateLogicAst(node.right, assignment);
+    if (node.op === "and") return a && b;
+    if (node.op === "or") return a || b;
+    if (node.op === "implies") return !a || b;
+    return a === b;
+}
+
+function extractLogicArgument(raw) {
+    const lines = String(raw || "").split(/\r?\n/).map(x => x.trim()).filter(Boolean);
+    if (lines.length < 2) throw new Error("هر مقدمه را در یک خط بنویس و خط آخر را با «نتیجه:» مشخص کن. حداقل یک مقدمه و یک نتیجه لازم است.");
+    const conclusionIndex = lines.findIndex(x => /^(نتیجه|نتیجه‌گیری|conclusion)\s*[:：]/i.test(x));
+    let conclusion, premises;
+    if (conclusionIndex >= 0) {
+        conclusion = lines[conclusionIndex].replace(/^(نتیجه|نتیجه‌گیری|conclusion)\s*[:：]\s*/i, "");
+        premises = lines.filter((_, i) => i !== conclusionIndex).map(x => x.replace(/^(مقدمه\s*\d*|premise\s*\d*)\s*[:：]\s*/i, ""));
+    } else {
+        conclusion = lines[lines.length - 1].replace(/^(نتیجه|نتیجه‌گیری|conclusion)\s*[:：]\s*/i, "");
+        premises = lines.slice(0, -1).map(x => x.replace(/^(مقدمه\s*\d*|premise\s*\d*)\s*[:：]\s*/i, ""));
+    }
+    if (!conclusion || !premises.length || premises.some(x => !x)) throw new Error("مقدمه‌ها و نتیجه نباید خالی باشند.");
+    return { premises, conclusion };
+}
+
+function analyzeLogicArgument(raw) {
+    const { premises, conclusion } = extractLogicArgument(raw);
+    const premiseAsts = premises.map(parseLogicFormula);
+    const conclusionAst = parseLogicFormula(conclusion);
+    const names = [...new Set([...premiseAsts, conclusionAst].flatMap(ast => {
+        const found = []; const walk = n => { if (n.op === "var") found.push(n.name); else if (n.op === "not") walk(n.value); else if (n.left) { walk(n.left); walk(n.right); } }; walk(ast); return found;
+    }))].sort();
+    if (!names.length) throw new Error("استدلال باید دست‌کم یک گزاره متغیر داشته باشد.");
+    if (names.length > 8) throw new Error("برای ساخت جدول کامل، حداکثر ۸ متغیر گزاره‌ای مجاز است.");
+    const rows = [];
+    for (let mask = 0; mask < 2 ** names.length; mask++) {
+        const assignment = Object.fromEntries(names.map((name, i) => [name, Boolean(mask & (1 << (names.length - i - 1)))]));
+        const premiseValues = premiseAsts.map(ast => evaluateLogicAst(ast, assignment));
+        const conclusionValue = evaluateLogicAst(conclusionAst, assignment);
+        const allPremisesTrue = premiseValues.every(Boolean);
+        rows.push({ assignment, premiseValues, conclusionValue, counterexample: allPremisesTrue && !conclusionValue });
+    }
+    const counterexamples = rows.filter(row => row.counterexample);
+    return { premises, conclusion, names, rows, valid: counterexamples.length === 0, counterexamples };
+}
+
+function calculateHumanities(category, type, v) {
+    const textValue = String(v.text || "").trim();
+    const guides = {
+        logic: {
+            concept: "منطق دانشی برای سنجش درست‌بودن تعریف‌ها و استدلال‌هاست. در پاسخ، مفهوم را با تعریف، مثال و مرزبندی از مفاهیم مشابه بررسی کن.",
+            fallacy: "برای تشخیص مغالطه، نتیجه را از مقدمه‌ها جدا کن؛ سپس ارتباط منطقی آن‌ها، ابهام واژه‌ها و فرض‌های پنهان را بررسی کن. صرف قانع‌کننده‌بودن یک جمله دلیل اعتبار آن نیست.",
+            argument: "استدلال را به مقدمه‌ها و نتیجه تقسیم کن. اعتبار صوری و درستی مقدمات دو موضوع جدا هستند؛ ممکن است ساختار معتبر باشد اما یکی از مقدمات نادرست باشد.",
+        },
+        literaryArts: {
+            rhetoric: "برای یافتن آرایه‌ها، معنی ظاهری و کنایی واژه‌ها را مقایسه کن؛ سپس نشانه‌های تشبیه، استعاره، کنایه، مجاز، تضاد، مراعات‌نظیر و جناس را بررسی کن. تشخیص قطعی به بافت بیت نیاز دارد.",
+            prosody: "عروض فارسی بر پایه هجاهای کوتاه، بلند و کشیده بررسی می‌شود. متن ورودی را باید با تلفظ درست و پیوستگی آوایی تقطیع کرد؛ این ابزار به‌تنهایی وزن قطعی اعلام نمی‌کند.",
+            rhyme: "قافیه از بخش آوایی مشترک پایانی ساخته می‌شود و ردیف واژه یا عبارت تکرارشونده پس از قافیه است. برای تشخیص، پایان مصراع‌ها را از نظر آوا و تکرار بررسی کن.",
+            style: "سبک‌شناسی را در سه سطح زبانی، ادبی و فکری بررسی کن: واژگان و نحو، تصویرها و آرایه‌ها، و جهان‌بینی و مضمون متن.",
+            literature: "برای تحلیل اثر، پدیدآورنده، دوره تاریخی، گونه ادبی، مضمون، زبان و ویژگی‌های شاخص اثر را کنار هم قرار بده.",
+        },
+        philosophy: { concept: "یک مفهوم فلسفی را با تعریف دقیق، مسئله اصلی، دیدگاه‌های موافق و مخالف و یک مثال روشن بررسی کن.", branches: "فلسفه شاخه‌هایی مانند هستی‌شناسی، معرفت‌شناسی، منطق، اخلاق، زیبایی‌شناسی و فلسفه سیاسی دارد.", argument: "استدلال فلسفی را به ادعا، مقدمات، دلیل ارتباط مقدمات با نتیجه و اعتراض‌های ممکن تقسیم کن.", schools: "برای مقایسه مکاتب فلسفی، مسئله محوری، فرض‌های پایه، چهره‌های شاخص و نقدهای وارد بر هر مکتب را مشخص کن." },
+        sociology: { concept: "مفهوم جامعه‌شناختی را در سطح فردی، گروهی و نهادی بررسی کن و برای آن نمونه‌ای از زندگی اجتماعی بیاور.", culture: "فرهنگ شامل ارزش‌ها، هنجارها، نمادها، زبان و شیوه‌های آموخته‌شده زندگی است؛ هویت نیز به احساس تعلق و تعریف فرد یا گروه از خود مربوط می‌شود.", institutions: "نهادهای اجتماعی مانند خانواده، آموزش، اقتصاد، دین و سیاست نیازهای پایدار جامعه را سامان می‌دهند.", theories: "نظریه‌ها را از نظر سطح تحلیل، مفهوم کلیدی، نگاه به نظم یا تعارض اجتماعی و نقدهای واردشده مقایسه کن." },
+        psychology: { concept: "مفهوم روان‌شناختی را با تعریف علمی، نمونه رفتاری و تفاوت آن با اصطلاحات نزدیک توضیح بده.", learning: "یادگیری تغییر نسبتاً پایدار در دانش یا رفتار بر اثر تجربه است. حافظه معمولاً با رمزگردانی، نگهداری و بازیابی بررسی می‌شود.", perception: "ادراک سازمان‌دهی و تفسیر اطلاعات حسی است؛ توجه فرایند گزینش بخشی از اطلاعات برای پردازش بیشتر است.", personality: "شخصیت الگوهای نسبتاً پایدار فکر، هیجان و رفتار است؛ نظریه‌های مختلف بر صفات، یادگیری، شناخت یا عوامل زیستی تأکید می‌کنند." },
+        history: { timeline: "رویدادها را بر اساس تاریخ مرتب کن و برای هرکدام زمینه، بازیگران، رخداد اصلی و پیامدها را جداگانه ثبت کن.", source: "منبع تاریخی را از نظر زمان تولید، نویسنده، هدف، مخاطب، فاصله از رویداد، سوگیری و تطبیق با منابع دیگر ارزیابی کن.", periods: "برای شناخت یک دوره، محدوده زمانی، ساختار سیاسی، اقتصاد، جامعه، فرهنگ و نقاط عطف آن را بررسی کن.", causeEffect: "در تحلیل علت و پیامد، علت‌های بلندمدت، عوامل نزدیک، محرک رویداد و پیامدهای کوتاه‌مدت و بلندمدت را از هم جدا کن." },
+        humanGeography: { migration: "مهاجرت را از نظر مبدأ و مقصد، عوامل رانشی و کششی، نوع داوطلبانه یا اجباری و پیامدهای جمعیتی و اقتصادی بررسی کن.", urbanization: "شهرنشینی با رشد جمعیت شهری و گسترش نقش‌ها و سبک زندگی شهری همراه است؛ زیرساخت، مسکن، حمل‌ونقل و خدمات از مسائل کلیدی آن هستند.", development: "توسعه را فقط با درآمد نسنج؛ آموزش، سلامت، فرصت‌ها، زیرساخت، نابرابری و پایداری محیطی را نیز در نظر بگیر." },
+        economics: { supplyDemand: "در حالت معمول، افزایش تقاضا با ثابت‌بودن سایر شرایط قیمت تعادلی را بالا می‌برد؛ افزایش عرضه معمولاً قیمت تعادلی را کاهش می‌دهد. تغییرات هم‌زمان نیازمند تحلیل جداگانه است.", market: "بازارها را می‌توان از نظر تعداد فروشندگان، تمایز محصول، موانع ورود و قدرت قیمت‌گذاری مقایسه کرد.", growth: "نرخ رشد درصدی برابر است با (مقدار جدید منهای مقدار قبلی) تقسیم بر مقدار قبلی، ضرب‌در ۱۰۰.", inflation: "نرخ تغییر قیمت برابر است با (قیمت جدید منهای قیمت قبلی) تقسیم بر قیمت قبلی، ضرب‌در ۱۰۰. این محاسبه تغییر یک قلم است، نه نرخ رسمی تورم." },
+        politicalScience: { systems: "نظام سیاسی را با شیوه توزیع قدرت، سازوکار انتخاب یا انتصاب مقام‌ها، پاسخ‌گویی و حدود نهادها تحلیل کن.", power: "قدرت توان اثرگذاری بر تصمیم‌هاست؛ مشروعیت به پذیرفته‌شدن حق فرمانروایی از سوی جامعه مربوط می‌شود.", ideologies: "ایدئولوژی‌ها را با دیدگاهشان درباره آزادی، برابری، نقش دولت، مالکیت و تغییر اجتماعی مقایسه کن.", relations: "روابط بین‌الملل را از منظر منافع ملی، همکاری، تعارض، نهادهای بین‌المللی و عوامل اقتصادی و امنیتی بررسی کن." },
+        law: { branches: "حقوق عمومی به ساختار و اختیارات حکومت و رابطه آن با شهروندان می‌پردازد؛ حقوق خصوصی روابط اشخاص را تنظیم می‌کند. تقسیم‌بندی‌ها در نظام‌های حقوقی متفاوت‌اند.", rights: "حقوق شهروندی را همراه با مبنای قانونی، دامنه حق، مسئولیت‌های مرتبط و محدودیت‌های قانونی بررسی کن.", constitution: "قانون اساسی معمولاً ساختار حکومت، تفکیک یا توزیع قدرت، حقوق بنیادین و شیوه اصلاح قوانین پایه را مشخص می‌کند.", legalTerms: "اصطلاح حقوقی را با تعریف دقیق، کاربرد در نظام حقوقی مربوط و یک مثال غیرشخصی یاد بگیر؛ معنی آن ممکن است میان کشورها متفاوت باشد." },
+        management: { planning: "هدف را مشخص، قابل‌اندازه‌گیری، دست‌یافتنی، مرتبط و زمان‌مند تعریف کن؛ سپس منابع، گام‌ها، شاخص سنجش و ریسک‌ها را بنویس.", organization: "ساختار سازمانی مسئولیت‌ها و مسیر تصمیم‌گیری را روشن می‌کند؛ رهبری نیز بر جهت‌دهی، ارتباط، انگیزش و پاسخ‌گویی تمرکز دارد.", entrepreneurship: "ایده کسب‌وکار را با مسئله مشتری، ارزش پیشنهادی، گروه هدف، منابع، هزینه‌ها، درآمد و روش آزمون اولیه بررسی کن.", marketing: "بازاریابی با شناخت نیاز مشتری، بخش‌بندی بازار، انتخاب مخاطب، جایگاه‌یابی و آمیخته بازاریابی بررسی می‌شود." },
+    };
+    if (category === "logic" && (type === "proposition" || type === "truthTable")) {
+        const op = v.operator || "and";
+        const apply = (p, q) => op === "and" ? p && q : op === "or" ? p || q : op === "implies" ? (!p || q) : p === q;
+        const symbol = ({and:"و (∧)",or:"یا (∨)",implies:"اگر... آنگاه (→)",iff:"اگر و تنها اگر (↔)"})[op];
+        if (type === "proposition") {
+            const p = v.p === "true", q = v.q === "true";
+            return result(["گزاره p", p ? "درست" : "نادرست"], ["گزاره q", q ? "درست" : "نادرست"], ["عملگر", symbol], ["نتیجه", apply(p, q) ? "درست" : "نادرست"]);
+        }
+        const rows = [[true,true],[true,false],[false,true],[false,false]];
+        return [
+            { label: "عملگر", value: symbol, unit: "" },
+            ...rows.map(([p,q],i) => ({ label: `حالت ${i+1}: p=${p?"درست":"نادرست"} ، q=${q?"درست":"نادرست"}`, value: apply(p,q)?"درست":"نادرست", unit: "" }))
+        ];
+    }
+    if (category === "logic" && type === "argument") {
+        const analysis = analyzeLogicArgument(v.text);
+        const output = [
+            ["تعداد مقدمه‌ها", analysis.premises.length],
+            ["مقدمه‌ها", analysis.premises.map((x,i) => `${i+1}) ${x}`).join(" | ")],
+            ["نتیجه", analysis.conclusion],
+            ["متغیرهای گزاره‌ای", analysis.names.join(", ")],
+            ["تعداد حالت‌های بررسی‌شده", analysis.rows.length],
+            ["اعتبار صوری", analysis.valid ? "معتبر" : "نامعتبر"],
+        ];
+        if (analysis.valid) output.push(["توضیح", "هیچ حالتی پیدا نشد که همه مقدمه‌ها درست و نتیجه نادرست باشد؛ بنابراین ساختار استدلال در منطق گزاره‌ای معتبر است."]);
+        else output.push(["مثال نقض", analysis.counterexamples.slice(0, 4).map(row => `${Object.entries(row.assignment).map(([k,val])=>`${k}=${val?"درست":"نادرست"}`).join("، ")}؛ نتیجه نادرست و همه مقدمات درست`).join(" | ")]);
+        output.push(["محدودیت تحلیل", "این بررسی اعتبار صوری را برای نمادگذاری گزاره‌ای می‌سنجد؛ درستی واقعی مقدمات و اعتبار معنایی جمله‌های زبان طبیعی را تعیین نمی‌کند."]);
+        return result(...output);
+    }
+    if (category === "humanGeography" && type === "population") {
+        const pop = Number(v.population), area = Number(v.area);
+        if (!(pop >= 0) || !(area > 0)) throw new Error("جمعیت باید نامنفی و مساحت باید بزرگ‌تر از صفر باشد.");
+        return result(["تراکم جمعیت", pop / area, "نفر در کیلومتر مربع"]);
+    }
+    if (category === "economics" && (type === "inflation" || type === "growth")) {
+        const old = Number(type === "inflation" ? v.oldPrice : v.oldValue), now = Number(type === "inflation" ? v.newPrice : v.newValue);
+        if (!Number.isFinite(old) || !Number.isFinite(now) || old === 0) throw new Error("مقدار قبلی باید عددی و غیرصفر باشد.");
+        return result([type === "inflation" ? "درصد تغییر قیمت" : "نرخ رشد", (now-old)/old*100, "%"], ["میزان تغییر", now-old]);
+    }
+    const guide = guides[category]?.[type] || "موضوع را با تعریف، ویژگی‌های اصلی، مثال و نقدها یا محدودیت‌های آن مطالعه کن.";
+    const output = [["راهنمای درس", guide]];
+    if (textValue) output.push(["موضوع واردشده", textValue]);
+    return result(...output);
+}
 
 function calculateMath(category, type, v) {
     const n = (key) => number(v[key], key);
@@ -4222,7 +4447,8 @@ export default function Calculator() {
                 }
 
                 .calc-field input,
-                .calc-field select {
+                .calc-field select,
+                .calc-field textarea {
                     width: 100%;
                     min-width: 0;
                     border: 1px solid var(--calc-border);
@@ -4237,6 +4463,7 @@ export default function Calculator() {
 
                 .calc-field input:focus,
                 .calc-field select:focus,
+                .calc-field textarea:focus,
                 .calc-select:focus {
                     border-color: var(--calc-primary);
                     box-shadow: 0 0 0 3px rgba(109, 93, 252, 0.1);
@@ -4567,7 +4794,7 @@ export default function Calculator() {
                     <h2 className="calc-section-title">{isOnlineTranslation ? "متن برای ترجمه" : "ورودی‌ها"}</h2>
 
                     <div className="calc-fields">
-                        {currentInputs.map(([key, label, inputType, options]) => (
+                        {currentInputs.map(([key, label, inputType, options, placeholder]) => (
                             <div className="calc-field" key={key}>
                                 <label htmlFor={`calc-${key}`}>
                                     {label}
@@ -4587,16 +4814,23 @@ export default function Calculator() {
                                             </option>
                                         ))}
                                     </select>
+                                ) : category === "logic" && type === "argument" ? (
+                                    <textarea
+                                        id={`calc-${key}`}
+                                        rows={7}
+                                        value={values[key] ?? ""}
+                                        placeholder={placeholder || "مقدمه: p → q\nمقدمه: p\nنتیجه: q"}
+                                        onChange={(e) => updateValue(key, e.target.value)}
+                                        style={{ width: "100%", minWidth: 0, resize: "vertical", border: "1px solid var(--calc-border)", borderRadius: 11, padding: 12, background: "var(--calc-card)", color: "var(--calc-text)", font: "inherit", outline: "none" }}
+                                    />
                                 ) : (
                                     <input
                                         id={`calc-${key}`}
                                         type={inputType === "text" ? "text" : "number"}
                                         step="any"
                                         value={values[key] ?? ""}
-                                        placeholder={label}
-                                        onChange={(e) =>
-                                            updateValue(key, e.target.value)
-                                        }
+                                        placeholder={placeholder || label}
+                                        onChange={(e) => updateValue(key, e.target.value)}
                                     />
                                 )}
                             </div>
