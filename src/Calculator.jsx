@@ -1,4 +1,7 @@
-import React, { useMemo, useState } from "react";
+import React, { Suspense, useEffect, useMemo, useRef, useState } from "react";
+const Globe = React.lazy(() => import("react-globe.gl"));
+import { MapContainer, TileLayer, GeoJSON, CircleMarker, useMap, useMapEvents } from "react-leaflet";
+import "leaflet/dist/leaflet.css";
 import * as math from "mathjs";
 
 /* =========================================================
@@ -32,9 +35,18 @@ const CATEGORIES = [
     { id: "discrete", label: "ریاضیات گسسته", icon: "∩" },
     { id: "matrix", label: "ماتریس", icon: "▦" },
     { id: "calculus", label: "حسابان", icon: "∫" },
-    { id: "physics", label: "فیزیک", icon: "⚛" },
+    { id: "physics", label: "فیزیک", icon: "PHY" },
     { id: "advancedPhysics", label: "فیزیک پیشرفته", icon: "Ψ" },
-    { id: "chemistry", label: "شیمی و شیمی پیشرفته", icon: "⚗" },
+    { id: "astronomy", label: "نجوم", icon: "AST" },
+    { id: "advancedAstronomy", label: "نجوم پیشرفته", icon: "AST+" },
+    { id: "chemistry", label: "شیمی و شیمی پیشرفته", icon: "CHEM" },
+    { id: "arabic", label: "عربی", icon: "ع" },
+    { id: "advancedArabic", label: "عربی پیشرفته", icon: "ض" },
+    { id: "persian", label: "فارسی", icon: "ف" },
+    { id: "advancedPersian", label: "فارسی پیشرفته", icon: "پ" },
+    { id: "english", label: "زبان انگلیسی", icon: "EN" },
+    { id: "advancedEnglish", label: "زبان پیشرفته", icon: "A+" },
+    { id: "advancedGeography", label: "جغرافیای پیشرفته", icon: "地" },
 ];
 
 const MODES = {
@@ -70,6 +82,26 @@ const MODES = {
         ["cone", "مخروط"],
         ["pythagoras", "قضیه فیثاغورس"],
         ["thales", "قضیه تالس"],
+        ["parallelogram", "متوازی‌الأضلاع"],
+        ["trapezoid", "ذوزنقه"],
+        ["rhombus", "لوزی"],
+        ["kite", "بادبادک"],
+        ["ellipse", "بیضی"],
+        ["regularPolygon", "چندضلعی منتظم"],
+        ["sector", "قطاع دایره"],
+        ["arc", "طول کمان"],
+        ["annulus", "حلقه دایره‌ای"],
+        ["rectangularPrism", "مکعب مستطیل"],
+        ["prism", "منشور قائم"],
+        ["pyramid", "هرم"],
+        ["squarePyramid", "هرم قاعده مربع"],
+        ["frustum", "مخروط ناقص"],
+        ["coordinateDistance", "فاصله دو نقطه"],
+        ["midpoint", "نقطه میانی"],
+        ["slope", "شیب خط"],
+        ["lineEquation", "معادله خط از دو نقطه"],
+        ["angle", "تبدیل و محاسبه زاویه"],
+        ["polygonAngles", "زاویه‌های چندضلعی"],
     ],
     statistics: [
         ["statistics", "محاسبات آماری"],
@@ -136,6 +168,28 @@ const MODES = {
         ["orbital", "حرکت مداری"],
         ["unitConversion", "تبدیل واحدهای فیزیکی"],
     ],
+    astronomy: [
+        ["lightTravel", "زمان سفر نور"],
+        ["astronomicalUnits", "تبدیل واحدهای نجومی"],
+        ["angularDiameter", "قطر زاویه‌ای جرم آسمانی"],
+        ["kepler", "قانون سوم کپلر"],
+        ["surfaceGravity", "گرانش سطحی سیاره"],
+        ["apparentMagnitude", "قدر ظاهری و فاصله ستاره"],
+        ["parallax", "فاصله با اختلاف منظر"],
+        ["moonPhase", "سن و فاز تقریبی ماه"],
+    ],
+    advancedAstronomy: [
+        ["blackbody", "تابش جسم سیاه و قانون وین"],
+        ["redshift", "انتقال به سرخ و آبی"],
+        ["hubble", "قانون هابل-لومتر"],
+        ["escapeVelocity", "سرعت فرار"],
+        ["orbitalSpeed", "سرعت مداری"],
+        ["orbitalPeriod", "دوره تناوب مدار"],
+        ["stellarLuminosity", "درخشندگی ستاره"],
+        ["telescopeResolution", "قدرت تفکیک تلسکوپ"],
+        ["schwarzschild", "شعاع شوارتزشیلد"],
+        ["stellarFlux", "شار دریافتی از ستاره"],
+    ],
     chemistry: [
         ["periodicTable", "جدول تناوبی ۱۱۸ عنصر"],
         ["electronConfig", "آرایش الکترونی و یون‌ها"],
@@ -178,6 +232,58 @@ const MODES = {
         ["orbitalModel", "مدل اتمی بور و تراز انرژی"],
         ["schrodingerModel", "مدل کوانتومی شرودینگر و ابر احتمال"],
         ["moleculeModel", "مدل مولکولی دوبعدی و توپ‌ومیله"],
+    ],
+    arabic: [
+        ["triliteral", "صرف فعل ثلاثی مجرد"], ["augmented", "صرف فعل ثلاثی مزید"],
+        ["verbTenses", "ماضی، مضارع و امر"], ["nounDerivation", "مصدر، اسم فاعل و اسم مفعول"],
+        ["verbVoice", "معلوم و مجهول"], ["grammarCase", "اعراب و نقش کلمات"],
+        ["syntax", "نحو و تجزیه و ترکیب"], ["translation", "ترجمه عربی به فارسی"],
+        ["rhetoric", "بلاغت و آرایه‌های عربی"], ["numbers", "اعداد و معدود"],
+    ],
+    advancedArabic: [
+        ["augmented", "ده باب ثلاثی مزید و وزن فعل"], ["irregular", "افعال معتل، مثال، اجوف و ناقص"],
+        ["i3lal", "اعلال و ابدال"], ["derivation", "اشتقاق و مصادر سماعی"],
+        ["syntax", "اعراب تقدیری و محلی"], ["conditional", "اسلوب شرط"],
+        ["exception", "استثنا و حصر"], ["rhetoric", "معانی، بیان و بدیع"],
+        ["translation", "ترجمه و تحلیل متن"],
+    ],
+    persian: [
+        ["meaning", "معنی و ترجمه آنلاین واژه"], ["translation", "ترجمه آنلاین متن"], ["synonym", "مترادف، متضاد و هم‌خانواده"],
+        ["grammarRole", "نقش دستوری کلمات"], ["sentence", "اجزای جمله و گروه اسمی"],
+        ["rhetoric", "آرایه‌های ادبی"], ["spelling", "املاء و درست‌نویسی"],
+        ["literature", "قلمرو زبانی، ادبی و فکری"], ["prosody", "وزن، عروض و قافیه"],
+        ["literaryHistory", "تاریخ ادبیات و سبک‌شناسی"], ["semanticRelation", "قرابت معنایی"],
+    ],
+    advancedPersian: [
+        ["rhetoric", "تحلیل جامع آرایه‌های ادبی"], ["translation", "ترجمه آنلاین متن"], ["grammarRole", "نقش‌های نحوی و وابسته‌ها"],
+        ["prosody", "تقطیع هجایی و وزن عروضی"], ["literaryHistory", "سبک‌شناسی دوره‌های ادبی"],
+        ["semanticRelation", "تحلیل قرابت معنایی"], ["sentence", "تحلیل نحوی جمله‌های مرکب"],
+        ["spelling", "دستور خط و ویرایش"], ["literature", "تحلیل متن و لایه‌های معنایی"],
+    ],
+    english: [
+        ["meaning", "معنی و ترجمه آنلاین واژه و جمله"], ["translation", "ترجمه آنلاین متن"], ["tenses", "زمان‌های انگلیسی"],
+        ["parts", "نقش کلمات و اجزای جمله"], ["passive", "معلوم و مجهول"],
+        ["conditionals", "جملات شرطی"], ["modals", "افعال مُدال"],
+        ["articles", "حروف تعریف و کمیت‌نماها"], ["prepositions", "حروف اضافه"],
+        ["reported", "نقل‌قول مستقیم و غیرمستقیم"], ["relative", "جملات موصولی"],
+        ["comparison", "صفات تفضیلی و عالی"], ["wordFormation", "ساخت واژه و مشتق‌ها"],
+        ["phrasal", "افعال عبارتی"], ["sentence", "ساختار و تحلیل جمله"],
+    ],
+    advancedEnglish: [
+        ["conditionals", "همه انواع شرطی و شرطی ترکیبی"], ["inversion", "وارونگی در جمله"],
+        ["subjunctive", "وجه التزامی"], ["cleft", "جملات تأکیدی و Cleft"],
+        ["participle", "عبارت‌های وصفی و وجه وصفی"], ["advancedTenses", "زمان‌های کامل و استمراری"],
+        ["passive", "مجهول پیشرفته"], ["reported", "گزارش گفتار پیشرفته"],
+        ["connectors", "پیونددهنده‌ها و انسجام متن"], ["academic", "واژگان آکادمیک و کالوکیشن"],
+        ["sentence", "تجزیه نحوی جمله پیچیده"], ["translation", "ترجمه و بازنویسی پیشرفته"],
+    ],
+    advancedGeography: [
+        ["globe", "کره زمین سه‌بعدی تعاملی"], ["coordinates", "مختصات جغرافیایی"],
+        ["distance", "فاصله دو نقطه روی زمین"], ["bearing", "سمت و آزیموت"],
+        ["timezone", "اختلاف ساعت و منطقه زمانی"], ["mapScale", "مقیاس نقشه"],
+        ["gradient", "شیب و گرادیان ارتفاع"], ["population", "تراکم و رشد جمعیت"],
+        ["climate", "شاخص‌های اقلیمی"], ["dayLength", "طول روز تقریبی"],
+        ["projection", "تبدیل مختصات و تصویر نقشه"],
     ],
 };
 
@@ -291,10 +397,28 @@ const INPUTS = {
             ["b", "ضلع دوم"],
         ],
         thales: [
-            ["a", "ضلع کوچک"],
-            ["b", "ضلع بزرگ"],
-            ["c", "ضلع متناظر"],
+            ["a", "ضلع کوچک"], ["b", "ضلع بزرگ"], ["c", "ضلع متناظر"],
         ],
+        parallelogram: [["a", "قاعده"], ["b", "ضلع کناری"], ["angle", "زاویه بین ضلع‌ها (درجه)"]],
+        trapezoid: [["a", "قاعده بزرگ"], ["b", "قاعده کوچک"], ["h", "ارتفاع"], ["c", "ضلع کناری اول"], ["d", "ضلع کناری دوم"]],
+        rhombus: [["a", "اندازه ضلع"], ["angle", "زاویه داخلی (درجه)"]],
+        kite: [["a", "قطر اول"], ["b", "قطر دوم"]],
+        ellipse: [["a", "نیم‌محور بزرگ"], ["b", "نیم‌محور کوچک"]],
+        regularPolygon: [["n", "تعداد ضلع‌ها"], ["a", "طول هر ضلع"]],
+        sector: [["r", "شعاع"], ["angle", "زاویه مرکزی (درجه)"]],
+        arc: [["r", "شعاع"], ["angle", "زاویه مرکزی (درجه)"]],
+        annulus: [["r", "شعاع بیرونی"], ["innerR", "شعاع داخلی"]],
+        rectangularPrism: [["a", "طول"], ["b", "عرض"], ["c", "ارتفاع"]],
+        prism: [["baseArea", "مساحت قاعده"], ["basePerimeter", "محیط قاعده"], ["h", "ارتفاع منشور"]],
+        pyramid: [["baseArea", "مساحت قاعده"], ["h", "ارتفاع" ]],
+        squarePyramid: [["a", "ضلع قاعده مربع"], ["h", "ارتفاع عمودی"]],
+        frustum: [["r", "شعاع قاعده بزرگ"], ["innerR", "شعاع قاعده کوچک"], ["h", "ارتفاع"]],
+        coordinateDistance: [["x1", "x نقطه اول"], ["y1", "y نقطه اول"], ["x2", "x نقطه دوم"], ["y2", "y نقطه دوم"]],
+        midpoint: [["x1", "x نقطه اول"], ["y1", "y نقطه اول"], ["x2", "x نقطه دوم"], ["y2", "y نقطه دوم"]],
+        slope: [["x1", "x نقطه اول"], ["y1", "y نقطه اول"], ["x2", "x نقطه دوم"], ["y2", "y نقطه دوم"]],
+        lineEquation: [["x1", "x نقطه اول"], ["y1", "y نقطه اول"], ["x2", "x نقطه دوم"], ["y2", "y نقطه دوم"]],
+        angle: [["angle", "زاویه بر حسب درجه"]],
+        polygonAngles: [["n", "تعداد ضلع‌ها"]],
     },
 
     statistics: {
@@ -559,6 +683,28 @@ const INPUTS = {
             ["advancedValue", "مقدار ورودی"],
         ],
     },
+    astronomy: {
+        lightTravel: [["astroDistance", "فاصله (متر)"]],
+        astronomicalUnits: [["astroValue", "مقدار"], ["astroUnit", "واحد ورودی", "select", ["km", "AU", "ly", "pc"]]],
+        angularDiameter: [["objectDiameter", "قطر جرم (متر)"], ["objectDistance", "فاصله از ناظر (متر)"]],
+        kepler: [["orbitalPeriodDays", "دوره مداری (روز)"], ["centralMassSolar", "جرم جسم مرکزی (جرم خورشید)"]],
+        surfaceGravity: [["planetMass", "جرم سیاره (kg)"], ["planetRadius", "شعاع سیاره (m)"]],
+        apparentMagnitude: [["absoluteMagnitude", "قدر مطلق"], ["distanceParsec", "فاصله (پارْسِک)"]],
+        parallax: [["parallaxArcsec", "اختلاف منظر (ثانیه قوسی)"]],
+        moonPhase: [["moonAgeDays", "سن ماه از ماه نو (روز؛ ۰ تا ۲۹٫۵۳)"]],
+    },
+    advancedAstronomy: {
+        blackbody: [["blackbodyTemperature", "دمای سطح (K)"]],
+        redshift: [["observedWavelength", "طول موج مشاهده‌شده (m)"], ["emittedWavelength", "طول موج گسیل‌شده (m)"]],
+        hubble: [["hubbleDistanceMpc", "فاصله (Mpc)"], ["hubbleConstant", "ثابت هابل (km/s/Mpc)"]],
+        escapeVelocity: [["astroMass", "جرم جسم (kg)"], ["astroRadius", "فاصله از مرکز (m)"]],
+        orbitalSpeed: [["orbitMass", "جرم جسم مرکزی (kg)"], ["orbitRadius", "شعاع مدار (m)"]],
+        orbitalPeriod: [["periodMass", "جرم جسم مرکزی (kg)"], ["periodRadius", "شعاع مدار (m)"]],
+        stellarLuminosity: [["starRadiusSolar", "شعاع ستاره (شعاع خورشید)"], ["starTemperature", "دمای سطح (K)"]],
+        telescopeResolution: [["telescopeDiameter", "قطر دهانه تلسکوپ (m)"], ["telescopeWavelength", "طول موج (m)"]],
+        schwarzschild: [["blackHoleMass", "جرم (kg)"]],
+        stellarFlux: [["starLuminosity", "درخشندگی (W)"], ["starDistance", "فاصله (m)"]],
+    },
     chemistry: {
         electronConfig: [["atomicNumber", "عدد اتمی (۱ تا ۱۱۸)"], ["ionCharge", "بار یون (مثلاً 1 یا -1)"]],
         moles: [["formula", "فرمول شیمیایی", "text", "H2O"], ["sampleMass", "جرم نمونه (g)"], ["moleCount", "تعداد مول (در صورت معلوم بودن)"]],
@@ -597,9 +743,73 @@ const INPUTS = {
         organic: [["organicFormula", "فرمول یا نام ترکیب", "text", "CH3CH2OH"]],
         spectroscopy: [["spectralWavelength", "طول موج (nm)"], ["spectralFrequency", "بسامد (Hz)"]],
         phase: [["phaseTemperature", "دما (K)"], ["phasePressure", "فشار (Pa)"], ["tripleTemperature", "دمای نقطه سه‌گانه (K)"], ["criticalTemperature", "دمای بحرانی (K)"]],
-        orbitalModel: [["atomicNumber", "عدد اتمی (۱ تا ۱۱۸)"], ["bohrN", "تراز n برای مدل بور"]],
+        orbitalModel: [["atomicNumber", "عدد اتمی (۱ تا ۱۱۸)"], ["ionCharge", "بار یون (اتم خنثی = ۰)"], ["bohrN", "تراز n برای مدل بور"]],
         schrodingerModel: [["schrodingerZ", "بار هسته‌ای مؤثر Z (برای اتم هیدروژن ۱)"], ["quantumN", "عدد کوانتومی اصلی n (۱ تا ۷)"], ["quantumL", "عدد کوانتومی فرعی l (۰ تا ۳)", "select", ["0", "1", "2", "3"]], ["quantumM", "عدد کوانتومی مغناطیسی m (از -l تا +l)"], ["quantumSpin", "عدد کوانتومی اسپین ms", "select", ["+1/2", "-1/2"]]],
         moleculeModel: [["moleculeFormula", "فرمول مولکولی", "text", "H2O"]],
+    },
+    arabic: {
+        triliteral: [["root", "ریشه سه‌حرفی با فاصله یا بدون فاصله", "text", "ك ت ب"], ["bab", "باب ثلاثی مجرد", "select", ["نَصَرَ يَنْصُرُ", "ضَرَبَ يَضْرِبُ", "فَتَحَ يَفْتَحُ", "عَلِمَ يَعْلَمُ", "كَرُمَ يَكْرُمُ", "حَسِبَ يَحْسِبُ"]], ["person", "صیغه", "select", ["هو", "هي", "أنتَ", "أنتِ", "أنا", "نحن"]]],
+        augmented: [["root", "ریشه سه‌حرفی", "text", "ك ت ب"], ["form", "باب ثلاثی مزید", "select", ["II فعّل", "III فاعل", "IV أفعل", "V تفعّل", "VI تفاعل", "VII انفعل", "VIII افتعل", "IX افعلّ", "X استفعل"]]],
+        verbTenses: [["root", "ریشه سه‌حرفی", "text", "ك ت ب"], ["tense", "زمان", "select", ["ماضی", "مضارع", "امر"]]],
+        nounDerivation: [["root", "ریشه سه‌حرفی", "text", "ك ت ب"], ["form", "باب", "select", ["I مجرد", "II فعّل", "III فاعل", "IV أفعل", "V تفعّل", "VI تفاعل", "VII انفعل", "VIII افتعل", "X استفعل"]]],
+        verbVoice: [["verb", "فعل عربی", "text", "كَتَبَ" ]], grammarCase: [["sentenceText", "عبارت عربی", "text", "إنَّ الطالبَ مجتهدٌ"]],
+        syntax: [["sentenceText", "جمله عربی", "text", "ذهبَ الطالبُ إلى المدرسةِ"]], translation: [["sentenceText", "متن عربی", "text", "العلم نورٌ"]],
+        rhetoric: [["sentenceText", "عبارت عربی", "text", "العلم كالنور"]], numbers: [["number", "عدد", "number"]],
+    },
+    advancedArabic: {
+        augmented: [["root", "ریشه سه‌حرفی", "text", "ع ل م"], ["form", "باب", "select", ["II فعّل", "III فاعل", "IV أفعل", "V تفعّل", "VI تفاعل", "VII انفعل", "VIII افتعل", "IX افعلّ", "X استفعل"]]],
+        irregular: [["verb", "فعل نمونه", "text", "قال"], ["kind", "نوع فعل", "select", ["مثال", "اجوف", "ناقص", "لفیف مفروق", "لفیف مقرون"]]],
+        i3lal: [["verb", "فعل یا ریشه", "text", "قَوَلَ"]], derivation: [["root", "ریشه", "text", "غ ف ر"]],
+        syntax: [["sentenceText", "جمله", "text", "لم يذهبْ الطالبُ"]], conditional: [["sentenceText", "جمله شرطی", "text", "إن تجتهد تنجح"]],
+        exception: [["sentenceText", "جمله استثنا", "text", "حضر الطلاب إلا طالباً"]], rhetoric: [["sentenceText", "عبارت", "text", "هو بحرٌ في الكرم"]],
+        translation: [["sentenceText", "متن", "text", "إنما الأعمال بالنيات"]],
+    },
+    persian: {
+        meaning: [["word", "واژه یا عبارت", "text", "خرد"], ["context", "جمله برای تشخیص معنی", "text", "خرد چراغ راه زندگی است"]],
+        translation: [["sentenceText", "متن فارسی برای ترجمه", "text", "دانش راه رسیدن به آگاهی است."]],
+        synonym: [["word", "واژه", "text", "زیبا"]], grammarRole: [["sentenceText", "جمله", "text", "دانش‌آموز کتاب را خواند"]],
+        sentence: [["sentenceText", "جمله", "text", "هوای بهاری بسیار دل‌انگیز است"]], rhetoric: [["sentenceText", "بیت یا عبارت", "text", "ابر می‌گرید و باغ می‌خندد"]],
+        spelling: [["word", "واژه یا عبارت", "text", "گزارش"]], literature: [["sentenceText", "بیت یا عبارت", "text", "توانا بود هر که دانا بود"]],
+        prosody: [["sentenceText", "مصراع یا بیت", "text", "توانا بود هر که دانا بود"]], literaryHistory: [["author", "نام شاعر یا نویسنده", "text", "فردوسی"]],
+        semanticRelation: [["sentenceText", "بیت یا عبارت اول", "text", "توانا بود هر که دانا بود"], ["secondText", "بیت یا عبارت دوم", "text", "ز دانش دل پیر برنا بود"]],
+    },
+    advancedPersian: {
+        translation: [["sentenceText", "متن فارسی برای ترجمه", "text", "ادبیات آینه فرهنگ و اندیشه هر جامعه است."]],
+        rhetoric: [["sentenceText", "بیت یا عبارت", "text", "ابر می‌گرید و باغ می‌خندد"]], grammarRole: [["sentenceText", "جمله", "text", "آن دانش‌آموز کوشا کتاب تازه را خواند"]],
+        prosody: [["sentenceText", "مصراع یا بیت", "text", "توانا بود هر که دانا بود"]], literaryHistory: [["author", "شاعر یا نویسنده", "text", "حافظ"]],
+        semanticRelation: [["sentenceText", "عبارت اول", "text", "توانا بود هر که دانا بود"], ["secondText", "عبارت دوم", "text", "ز دانش دل پیر برنا بود"]],
+        sentence: [["sentenceText", "جمله مرکب", "text", "اگر بکوشی، به هدفی که داری می‌رسی"]], spelling: [["word", "عبارت برای ویرایش", "text", "می رود"]], literature: [["sentenceText", "متن ادبی", "text", "به نام خداوند جان و خرد"]],
+    },
+    english: {
+        meaning: [["word", "Word or sentence", "text", "break the ice"]],
+        translation: [["sentenceText", "Text to translate", "text", "Learning opens new opportunities." ]],
+        tenses: [["subject", "Subject", "text", "She"], ["verb", "Verb", "text", "study"], ["tense", "Tense", "select", ["Present Simple", "Present Continuous", "Present Perfect", "Past Simple", "Past Continuous", "Past Perfect", "Future Simple", "Future Perfect"]]],
+        parts: [["sentenceText", "Sentence", "text", "The clever student quickly solved the problem."]], passive: [["sentenceText", "Active sentence", "text", "They built the bridge in 1990."]],
+        conditionals: [["sentenceText", "Conditional sentence", "text", "If I had studied, I would have passed."]], modals: [["sentenceText", "Sentence", "text", "You should have called me."]],
+        articles: [["sentenceText", "Sentence", "text", "She bought an apple and a book."]], prepositions: [["sentenceText", "Sentence", "text", "The book is on the table."]],
+        reported: [["sentenceText", "Direct speech", "text", "He said, 'I am tired.'"]], relative: [["sentenceText", "Sentence", "text", "The woman who lives next door is a doctor."]],
+        comparison: [["sentenceText", "Sentence", "text", "This test is more difficult than that one."]], wordFormation: [["word", "Base word", "text", "happy"]], phrasal: [["word", "Phrasal verb", "text", "give up"]],
+        sentence: [["sentenceText", "Sentence", "text", "Although it was raining, we went outside."]],
+    },
+    advancedEnglish: {
+        conditionals: [["sentenceText", "Sentence", "text", "Had I known, I would have helped."]], inversion: [["sentenceText", "Sentence", "text", "Never have I seen such a view."]],
+        subjunctive: [["sentenceText", "Sentence", "text", "I suggest that he be present."]], cleft: [["sentenceText", "Sentence", "text", "It was John who broke the window."]],
+        participle: [["sentenceText", "Sentence", "text", "Having finished the work, she left."]], advancedTenses: [["sentenceText", "Sentence", "text", "She will have been working for five hours."]],
+        passive: [["sentenceText", "Sentence", "text", "The results are expected to be announced tomorrow."]], reported: [["sentenceText", "Sentence", "text", "She said that she had been waiting."]],
+        connectors: [["sentenceText", "Paragraph", "text", "Although the task was difficult, we completed it; therefore, we learned a lot."]], academic: [["word", "Word or phrase", "text", "significant"]],
+        sentence: [["sentenceText", "Complex sentence", "text", "What surprised me was that nobody complained."]], translation: [["sentenceText", "Text", "text", "Despite the obstacles, the team achieved its objective."]],
+    },
+    advancedGeography: {
+        globe: [], coordinates: [["lat", "عرض جغرافیایی", "number"], ["lon", "طول جغرافیایی", "number"]],
+        distance: [["lat1", "عرض نقطه اول", "number"], ["lon1", "طول نقطه اول", "number"], ["lat2", "عرض نقطه دوم", "number"], ["lon2", "طول نقطه دوم", "number"]],
+        bearing: [["lat1", "عرض مبدأ", "number"], ["lon1", "طول مبدأ", "number"], ["lat2", "عرض مقصد", "number"], ["lon2", "طول مقصد", "number"]],
+        timezone: [["lon", "طول جغرافیایی", "number"], ["utc", "ساعت UTC به صورت اعشاری", "number"]],
+        mapScale: [["mapDistance", "فاصله روی نقشه (سانتی‌متر)", "number"], ["scale", "مقیاس (مثلاً 50000)", "number"]],
+        gradient: [["rise", "اختلاف ارتفاع (متر)", "number"], ["run", "فاصله افقی (متر)", "number"]],
+        population: [["population", "جمعیت", "number"], ["area", "مساحت (کیلومتر مربع)", "number"], ["growth", "نرخ رشد سالانه درصد", "number"], ["years", "تعداد سال", "number"]],
+        climate: [["tmax", "میانگین دمای گرم‌ترین ماه", "number"], ["tmin", "میانگین دمای سردترین ماه", "number"], ["rain", "بارش سالانه (میلی‌متر)", "number"]],
+        dayLength: [["lat", "عرض جغرافیایی", "number"], ["declination", "میل خورشید به درجه", "number"]],
+        projection: [["lat", "عرض جغرافیایی", "number"], ["lon", "طول جغرافیایی", "number"]],
     },
 };
 
@@ -613,6 +823,10 @@ const DEFAULTS = {
     b: "4",
     c: "2",
     d: "3",
+    innerR: "2",
+    baseArea: "20",
+    basePerimeter: "18",
+    x1: "1", y1: "2", x2: "5", y2: "6",
     n: "5",
     r: "2",
     h: "10",
@@ -728,6 +942,14 @@ const DEFAULTS = {
     orbitalMass: "5.972e24",
     orbitalRadius: "6.771e6",
     advancedValue: "1",
+    astroDistance: "1.496e11", astroValue: "1", astroUnit: "AU", objectDiameter: "1.3927e9", objectDistance: "1.496e11",
+    orbitalPeriodDays: "365.256", centralMassSolar: "1", planetMass: "5.972e24", planetRadius: "6.371e6",
+    absoluteMagnitude: "4.83", distanceParsec: "10", parallaxArcsec: "0.1", moonAgeDays: "7.4",
+    blackbodyTemperature: "5778", observedWavelength: "6.5e-7", emittedWavelength: "5e-7",
+    hubbleDistanceMpc: "100", hubbleConstant: "70", astroMass: "5.972e24", astroRadius: "6.371e6",
+    orbitMass: "5.972e24", orbitRadius: "6.771e6", periodMass: "5.972e24", periodRadius: "6.771e6",
+    starRadiusSolar: "1", starTemperature: "5778", telescopeDiameter: "0.1", telescopeWavelength: "5.5e-7",
+    blackHoleMass: "1.989e30", starLuminosity: "3.828e26", starDistance: "1.496e11",
     atomicNumber: "8", ionCharge: "0", formula: "H2O", sampleMass: "18", moleCount: "1",
     soluteMoles: "0.5", solutionVolume: "1", soluteMass: "10", solventMass: "0.5", equivalentFactor: "1",
     initialMolarity: "2", initialVolume: "0.1", finalVolume: "0.5", solutionMass: "100", soluteVolume: "10",
@@ -745,6 +967,8 @@ const DEFAULTS = {
     molality: "1", vanthoff: "2", boilingConstant: "0.512", freezingConstant: "1.86", solubilityKsp: "1.8e-10", commonIonConcentration: "0.01", saltCationStoich: "1", saltAnionStoich: "1", bondType: "covalent", electronegativityA: "3.44", electronegativityB: "2.20",
     centralElement: "O", bondedAtoms: "2", lonePairs: "2", moleculeFormula: "H2O", isomerA: "C2H6O", isomerB: "C2H6O", organicFormula: "CH3CH2OH", spectralWavelength: "500", spectralFrequency: "6e14",
     phaseTemperature: "300", phasePressure: "101325", tripleTemperature: "273.16", criticalTemperature: "647.1", bohrN: "2", moleculeFormula: "H2O",
+    root: "ك ت ب", person: "هو", form: "II فعّل", tense: "ماضی", verb: "كَتَبَ", kind: "اجوف", sentenceText: "العلم نورٌ", secondText: "ز دانش دل پیر برنا بود", word: "زیبا", context: "", author: "فردوسی", number: "25",
+    subject: "She", growth: "2", years: "10", lat: "35.7", lon: "51.4", lat1: "35.7", lon1: "51.4", lat2: "48.85", lon2: "2.35", utc: "0", mapDistance: "3", scale: "50000", rise: "250", run: "1000", tmax: "30", tmin: "5", rain: "450", declination: "23.44", population: "100000", secondText: "ز دانش دل پیر برنا بود",
 };
 
 /* =========================================================
@@ -1128,12 +1352,12 @@ function calculateChemistry(type,v) {
     switch(type) {
         case "electronConfig": case "orbitalModel": {
             const z=Math.round(pos("atomicNumber")); if(z>118) throw new Error("عدد اتمی باید بین ۱ تا ۱۱۸ باشد.");
-            const charge=type==="electronConfig"?number(v.ionCharge||0):0; const element=ELEMENTS[z-1]; const electronCount=z-charge;
+            const charge=number(v.ionCharge||0); const element=ELEMENTS[z-1]; const electronCount=z-charge;
             if(electronCount<0||electronCount>118) throw new Error("بار یون واردشده معتبر نیست.");
             let conf=ionConfiguration(z,charge); const noble=[86,54,36,18,10,2].find(x=>x<=electronCount); const core=noble?electronConfiguration(noble):[]; const residual=conf.map(([nn,sub,count])=>[nn,sub,count-(core.find(x=>x[0]===nn&&x[1]===sub)?.[2]||0)]).filter(x=>x[2]>0); const short=noble?`[${ELEMENTS[noble-1].symbol}] ${configText(residual)}`:configText(conf);
             const highestShell=conf.length?Math.max(...conf.map(x=>x[0])):0;
             const valence=element.block==="d"?conf.filter(([nn,sub])=>sub==="d"||(sub==="s"&&nn===element.period)).reduce((a,x)=>a+x[2],0):element.block==="f"?conf.filter(([nn,sub])=>sub==="f"||(sub==="s"&&nn===element.period)).reduce((a,x)=>a+x[2],0):conf.filter(([nn])=>nn===highestShell).reduce((a,x)=>a+x[2],0);
-            if(type==="orbitalModel"){const level=Math.max(1,Math.min(7,Math.round(n("bohrN"))));return result(["عنصر",`${element.name} (${element.symbol})`],["تراز اصلی n",level],["انرژی تقریبی تراز",-13.6*z*z/(level*level),"eV (مدل هیدروژن‌مانند)"],["شعاع تقریبی بور",0.529*level*level/z,"Å (مدل هیدروژن‌مانند)"],["تذکر", "برای اتم‌های چندالکترونی، این انرژی‌ها فقط تقریب مدل ساده بور هستند."]);}
+            if(type==="orbitalModel"){const level=Math.max(1,Math.min(7,Math.round(n("bohrN"))));return result(["عنصر/یون",`${element.name} (${element.symbol}${charge?`${charge>0?"+":""}${charge}`:""})`],["تعداد الکترون",electronCount],["تراز اصلی n",level],["انرژی تقریبی تراز",-13.6*z*z/(level*level),"eV (مدل هیدروژن‌مانند)"],["شعاع تقریبی بور",0.529*level*level/z,"Å (مدل هیدروژن‌مانند)"],["تذکر", "برای اتم‌های چندالکترونی، این انرژی‌ها فقط تقریب مدل ساده بور هستند."]);}
             const orbitalBoxes=conf.map(([nn,sub,count])=>{const capacity=sub==="s"?1:sub==="p"?3:sub==="d"?5:7;let left=count;const boxes=Array.from({length:capacity},()=>{if(left<=0)return "□";left--;return "↑";});for(let i=0;i<capacity&&left>0;i++){boxes[i]="↑↓";left--;}return `${nn}${sub} ${boxes.map(x=>`[${x}]`).join("")}`;}).join(" | ");
             return result(["عنصر",`${element.name} (${element.symbol})`],["تعداد الکترون",electronCount],["آرایش کامل",configText(conf)],["آرایش فشرده",short],["الکترون‌های ظرفیت (تقریبی)",valence],["لایه اصلی",highestShell],["زیرلایه‌ها",conf.map(([nn,sub,count])=>`${nn}${sub}: ${count}`).join(" | ")],["نمودار اوربیتال (شماتیک)",orbitalBoxes],["قاعده یون",charge>0?"الکترون‌ها از لایه با n بزرگ‌تر جدا می‌شوند.":charge<0?"الکترون‌ها به زیرلایه بعدی افزوده می‌شوند.":"اتم خنثی"]);
         }
@@ -1186,6 +1410,653 @@ function calculateChemistry(type,v) {
         case "moleculeModel": { const atoms=parseChemicalFormula(v.moleculeFormula); return result(["فرمول",v.moleculeFormula],["ترکیب اتمی",Object.entries(atoms).map(([s,c])=>`${s}: ${c}`).join(" | ")],["تعداد کل اتم‌ها",Object.values(atoms).reduce((a,b)=>a+b,0)],["جرم مولی",molarMass(v.moleculeFormula),"g/mol"],["نمایش ساختاری", "برای مدل سه‌بعدی دقیق، اتصال اتم‌ها و آرایش فضایی باید مشخص باشد."]); }
         default: throw new Error("نوع محاسبه شیمی شناخته‌شده نیست.");
     }
+}
+
+/* =========================================================
+   LANGUAGE AND GEOGRAPHY TOOLS
+========================================================= */
+function cleanRoot(value) {
+    const letters = String(value || "").replace(/[\sًٌٍَُِّْٰـ]/g, "").split("");
+    if (letters.length !== 3) throw new Error("برای این ابزار یک ریشه سه‌حرفی وارد کن.");
+    return letters;
+}
+function arabicForm(root, form, bab = "نَصَرَ يَنْصُرُ") {
+    const [f,a,l] = root;
+    const mujarrad = {
+        "نَصَرَ يَنْصُرُ": ["َ", "ُ"],
+        "ضَرَبَ يَضْرِبُ": ["َ", "ِ"],
+        "فَتَحَ يَفْتَحُ": ["َ", "َ"],
+        "عَلِمَ يَعْلَمُ": ["ِ", "َ"],
+        "كَرُمَ يَكْرُمُ": ["ُ", "ُ"],
+        "حَسِبَ يَحْسِبُ": ["ِ", "ِ"],
+    };
+    const [pastVowel, presentVowel] = mujarrad[bab] || mujarrad["نَصَرَ يَنْصُرُ"];
+    const patterns = {
+        "I مجرد": {past:`${f}َ${a}${pastVowel}${l}َ`, mud:`يَ${f}ْ${a}${presentVowel}${l}ُ`, masdar:"فَعْل / فِعَالَة (سماعی؛ وابسته به فعل)"},
+        "II فعّل": {past:`${f}َ${a}َّ${l}َ`, mud:`${f}َ${a}ِّ${l}ُ`, masdar:`تَفْعِيل`},
+        "III فاعل": {past:`${f}َا${a}َ${l}َ`, mud:`${f}َا${a}ِ${l}ُ`, masdar:`مُفَاعَلَة`},
+        "IV أفعل": {past:`أَ${f}ْ${a}َ${l}َ`, mud:`يُ${f}ْ${a}ِ${l}ُ`, masdar:`إِفْعَال`},
+        "V تفعّل": {past:`تَ${f}َ${a}َّ${l}َ`, mud:`يَتَ${f}َ${a}َّ${l}ُ`, masdar:`تَفَعُّل`},
+        "VI تفاعل": {past:`تَ${f}َ${a}َا${l}َ`, mud:`يَتَ${f}َ${a}َا${l}ُ`, masdar:`تَفَاعُل`},
+        "VII انفعل": {past:`اِنْ${f}َ${a}َ${l}َ`, mud:`يَنْ${f}َ${a}ِ${l}ُ`, masdar:`اِنْفِعَال`},
+        "VIII افتعل": {past:`اِ${f}ْتَ${a}َ${l}َ`, mud:`يَ${f}ْتَ${a}ِ${l}ُ`, masdar:`اِفْتِعَال`},
+        "IX افعلّ": {past:`اِ${f}ْ${a}َ${l}َّ`, mud:`يَ${f}ْ${a}َ${l}ُّ`, masdar:`اِفْعِلَال`},
+        "X استفعل": {past:`اِسْتَ${f}ْ${a}َ${l}َ`, mud:`يَسْتَ${f}ْ${a}ِ${l}ُ`, masdar:`اِسْتِفْعَال`},
+    };
+    return patterns[form] || patterns["I مجرد"];
+}
+const WORD_DICTIONARIES = {
+    persian: {
+        "خرد": "دانش، دانایی و نیروی تشخیص درست از نادرست.",
+        "دانش": "آگاهی و شناختی که از آموختن یا تجربه به دست می‌آید.",
+        "زیبا": "خوشایند و دارای زیبایی؛ دل‌پسند.",
+        "آزادی": "رهایی از محدودیت و اجبار؛ اختیار.",
+        "فرزانگی": "خردمندی و دانایی همراه با تجربه.",
+        "کوشا": "پرتلاش و پیگیر؛ کسی که برای رسیدن به هدف کوشش می‌کند.",
+        "دل‌انگیز": "بسیار خوشایند و جذاب.",
+        "آبادی": "جای آباد و آبادانی؛ عمران و رونق.",
+        "مهربانی": "مهر ورزیدن، محبت و خوش‌رفتاری.",
+        "پایداری": "استواری، مقاومت و دوام آوردن.",
+        "روشن": "دارای نور؛ آشکار و واضح.",
+        "شجاع": "دلیر و نترس.",
+        "اندوه": "غم و ناراحتی.",
+        "خِرَد": "دانایی و نیروی سنجش و تشخیص.",
+        "سلام": "درود؛ واژه‌ای برای آغاز گفت‌وگو یا آرزوی سلامتی.",
+        "کتاب": "نوشته‌ای چاپی یا دیجیتال که مجموعه‌ای از مطالب را در بر دارد.",
+        "خانه": "محل زندگی؛ سرا.",
+        "آسمان": "فضای گسترده‌ای که از سطح زمین دیده می‌شود.",
+        "زمین": "سیاره‌ای که ما روی آن زندگی می‌کنیم؛ خاک و سطح خشکی.",
+        "زندگی": "حیات؛ مدت و شیوه زیستن.",
+        "دوست": "یار؛ کسی که با او رابطه محبت‌آمیز داریم.",
+        "امید": "انتظار و باور به رخ دادن اتفاقی خوب.",
+        "تلاش": "کوشش و فعالیت برای رسیدن به هدف.",
+        "موفقیت": "رسیدن به هدف یا نتیجه مطلوب.",
+        "آرامش": "آسودگی و نبود اضطراب یا آشفتگی.",
+        "مهر": "محبت و دوستی؛ همچنین نام یکی از ماه‌های سال.",
+        "دانایی": "آگاهی و خردمندی.",
+        "توانا": "دارای توانایی و قدرت انجام کار.",
+        "پاک": "تمیز؛ بی‌آلودگی؛ درستکار.",
+        "سریع": "تند؛ دارای سرعت زیاد.",
+        "آهسته": "کند؛ با سرعت کم.",
+        "زیستن": "زندگی کردن.",
+    },
+    arabic: {
+        "كِتَاب": "کتاب؛ نوشته یا مجموعه‌ای از نوشته‌ها.", "كتاب": "کتاب؛ نوشته یا مجموعه‌ای از نوشته‌ها.",
+        "عِلْم": "دانش و آگاهی.", "العِلْم": "دانش و آگاهی.", "نُور": "نور، روشنایی.",
+        "بَيْت": "خانه.", "مَدْرَسَة": "مدرسه.", "طَالِب": "دانش‌آموز یا دانشجو؛ جوینده.",
+        "مُعَلِّم": "آموزگار و معلم.", "قَلَم": "قلم.", "سَلَام": "سلامتی و درود.",
+        "جَمِيل": "زیبا.", "كَبِير": "بزرگ.", "صَغِير": "کوچک.",
+        "ذَهَبَ": "رفت.", "كَتَبَ": "نوشت.", "قَرَأَ": "خواند.",
+        "يَكْتُبُ": "می‌نویسد.", "يَقْرَأُ": "می‌خواند.", "السَّمَاء": "آسمان.",
+        "أَرْض": "زمین.", "مَاء": "آب.", "صَدِيق": "دوست.",
+        "مَرْحَبًا": "سلام؛ خوش آمدی.", "مَرْحَباً": "سلام؛ خوش آمدی.",
+        "السَّلَامُ": "سلامتی و آرامش.", "السَّلَامُ عَلَيْكُمْ": "درود بر شما.",
+        "وَعَلَيْكُمُ السَّلَامُ": "و بر شما درود.", "أَنَا": "من.", "أَنْتَ": "تو (برای مذکر).",
+        "أَنْتِ": "تو (برای مؤنث).", "هُوَ": "او (برای مذکر).", "هِيَ": "او (برای مؤنث).",
+        "نَحْنُ": "ما.", "هَذَا": "این (برای مذکر).", "هَذِهِ": "این (برای مؤنث).",
+        "مِنْ": "از.", "إِلَى": "به؛ به‌سوی.", "فِي": "در.", "عَلَى": "بر؛ روی.",
+        "جَدِيد": "نو؛ تازه.", "قَدِيم": "قدیمی؛ کهنه.", "سَعِيد": "خوشحال؛ شاد.",
+        "حُبّ": "دوست داشتن؛ محبت.", "وَقْت": "زمان؛ وقت.", "يَوْم": "روز.",
+        "لَيْل": "شب.", "شَمْس": "خورشید.", "قَمَر": "ماه.", "سَمَاء": "آسمان.",
+        "يَذْهَبُ": "می‌رود.", "يَدْرُسُ": "درس می‌خواند.", "دَرَسَ": "درس خواند.",
+        "فَهِمَ": "فهمید.", "يَفْهَمُ": "می‌فهمد.", "جَلَسَ": "نشست.", "يَجْلِسُ": "می‌نشیند.",
+    },
+    english: {
+        "book": "کتاب", "school": "مدرسه", "student": "دانش‌آموز؛ دانشجو", "teacher": "معلم؛ آموزگار",
+        "beautiful": "زیبا", "brave": "شجاع؛ دلیر", "knowledge": "دانش؛ آگاهی", "freedom": "آزادی",
+        "run": "دویدن؛ دویدن با سرعت", "write": "نوشتن", "read": "خواندن", "learn": "یاد گرفتن؛ آموختن",
+        "apple": "سیب", "water": "آب", "house": "خانه", "friend": "دوست", "happy": "خوشحال؛ شاد",
+        "sad": "غمگین؛ ناراحت", "quickly": "به‌سرعت؛ سریع", "important": "مهم؛ بااهمیت",
+        "break the ice": "یخ جمع را شکستن؛ آغازکردن گفت‌وگو برای رفع معذب‌بودن",
+        "give up": "تسلیم شدن؛ دست کشیدن از کاری", "look after": "مراقبت کردن از", "find out": "فهمیدن؛ کشف کردن",
+        "hi": "سلام؛ درود (غیررسمی).",
+        "hello": "سلام؛ درود.", "hey": "سلام؛ درود (خودمانی).",
+        "good morning": "صبح بخیر.", "good afternoon": "ظهر بخیر.", "good evening": "عصر بخیر؛ شب بخیر هنگام دیدار.",
+        "good night": "شب بخیر (هنگام خداحافظی یا خواب).", "goodbye": "خداحافظ.", "bye": "خداحافظ (غیررسمی).",
+        "please": "لطفاً؛ خواهش می‌کنم (بسته به بافت).", "thank you": "متشکرم؛ ممنون.", "thanks": "ممنون؛ سپاس.",
+        "sorry": "متأسف؛ ببخشید.", "yes": "بله؛ آری.", "no": "نه؛ خیر.", "welcome": "خوش آمدید؛ خوش‌آمدگویی.",
+        "i": "من (ضمیر فاعلی اول‌شخص مفرد).", "you": "تو؛ شما.", "he": "او (ضمیر مذکر).", "she": "او (ضمیر مؤنث).",
+        "it": "آن؛ این (برای چیز یا حیوان).", "we": "ما.", "they": "آن‌ها.", "am": "هستم (شکل اول‌شخص فعل be).",
+        "is": "است (شکل سوم‌شخص مفرد فعل be).", "are": "هستی؛ هستید؛ هستند (بسته به فاعل).",
+        "was": "بود (گذشته be برای I/he/she/it).", "were": "بود؛ بودند (گذشته be برای you/we/they).",
+        "be": "بودن؛ فعل ربطی be.", "have": "داشتن؛ همچنین فعل کمکی در زمان‌های کامل.", "has": "دارد؛ شکل سوم‌شخص مفرد have.",
+        "do": "انجام دادن؛ همچنین فعل کمکی.", "does": "انجام می‌دهد؛ شکل سوم‌شخص مفرد do.", "did": "انجام داد؛ شکل گذشته do.",
+        "go": "رفتن.", "come": "آمدن.", "make": "ساختن؛ ایجاد کردن.", "take": "گرفتن؛ بردن.", "get": "گرفتن؛ به‌دست آوردن؛ شدن (بسته به بافت).",
+        "see": "دیدن.", "look": "نگاه کردن؛ به نظر رسیدن (بسته به بافت).", "watch": "تماشا کردن؛ مراقبت کردن.",
+        "speak": "صحبت کردن.", "talk": "گفت‌وگو کردن.", "say": "گفتن؛ بیان کردن.", "tell": "گفتن؛ تعریف کردن؛ اطلاع دادن.",
+        "eat": "خوردن.", "drink": "نوشیدن.", "sleep": "خوابیدن.", "play": "بازی کردن؛ نواختن.",
+        "work": "کار کردن؛ کار.", "love": "عشق؛ دوست داشتن.", "like": "پسندیدن؛ دوست داشتن.", "want": "خواستن.", "need": "نیاز داشتن؛ نیاز.",
+        "big": "بزرگ.", "small": "کوچک.", "good": "خوب.", "bad": "بد؛ نامطلوب.", "new": "جدید؛ نو.", "old": "قدیمی؛ پیر.",
+        "easy": "آسان.", "difficult": "دشوار؛ سخت.", "beautiful": "زیبا.", "interesting": "جالب؛ جذاب.",
+        "school": "مدرسه.", "book": "کتاب.", "teacher": "معلم؛ آموزگار.", "student": "دانش‌آموز؛ دانشجو.",
+        "family": "خانواده.", "mother": "مادر.", "father": "پدر.", "child": "کودک؛ فرزند.", "water": "آب.", "food": "غذا.",
+        "day": "روز.", "night": "شب.", "time": "زمان؛ وقت.", "world": "جهان؛ دنیا.", "earth": "زمین؛ خاک.",
+        "computer": "رایانه؛ کامپیوتر.", "language": "زبان.", "meaning": "معنی؛ مفهوم.", "word": "واژه؛ کلمه.",
+        "sentence": "جمله.", "question": "پرسش؛ سؤال.", "answer": "پاسخ؛ جواب.", "because": "زیرا؛ چون.",
+        "although": "اگرچه؛ با اینکه.", "however": "بااین‌حال؛ اما.", "always": "همیشه.", "never": "هرگز.",
+        "sometimes": "گاهی؛ بعضی وقت‌ها.", "often": "اغلب؛ بیشتر وقت‌ها.", "usually": "معمولاً.", "very": "بسیار؛ خیلی.",
+        "quick": "سریع؛ تند.", "slow": "کند؛ آهسته.", "run": "دویدن؛ اداره کردن (بسته به بافت).",
+    }
+};
+const PERSIAN_SYNONYMS = {
+    "زیبا": "قشنگ، دل‌انگیز، خوش‌نما", "خرد": "دانایی، فرزانگی، عقل", "شاد": "خوشحال، خرسند، مسرور",
+    "غمگین": "اندوهگین، محزون، افسرده", "بزرگ": "عظیم، سترگ، کلان", "کوچک": "ریز، خرد، کوچک‌جثه",
+    "آغاز": "شروع، ابتدا، سرآغاز", "پایان": "انجام، انتها، فرجام", "شجاع": "دلیر، بی‌باک، نترس",
+    "تند": "سریع، شتابان، پرشتاب", "دانش": "علم، آگاهی، معرفت"
+};
+function normalizeDictionaryKey(value, language) {
+    let key = String(value || "").trim().toLocaleLowerCase();
+    // حذف نشانه‌های نگارشی ابتدا و انتهای عبارت، بدون دست‌کاری فاصله‌های میان واژه‌ها
+    key = key.replace(/^[\s،؛,.!?؟:;"'()\[\]{}]+|[\s،؛,.!?؟:;"'()\[\]{}]+$/g, "");
+    if (language === "arabic") {
+        key = key.replace(/[ًٌٍَُِّْـٰ]/g, "").replace(/[أإآٱ]/g, "ا").replace(/ى/g, "ي");
+    }
+    if (language === "english") key = key.replace(/\s+/g, " ");
+    if (language === "persian") key = key.replace(/ي/g, "ی").replace(/ك/g, "ک").replace(/ۀ/g, "ه");
+    return key;
+}
+
+function lookupMeaning(language, raw) {
+    const key = normalizeDictionaryKey(raw, language);
+    if (!key) throw new Error("واژه یا عبارت را وارد کن.");
+    const dict = WORD_DICTIONARIES[language] || {};
+    const direct = dict[key];
+    if (direct) return direct;
+    const normalized = normalizeDictionaryKey(key, language);
+    for (const [word, meaning] of Object.entries(dict)) {
+        if (normalizeDictionaryKey(word, language) === normalized) return meaning;
+    }
+    return null;
+}
+
+function calculateLanguage(category, type, v) {
+    const text = String(v.sentenceText || v.word || "").trim();
+    const out = (label, value) => result([label, String(value)]);
+    if (category === "arabic" || category === "advancedArabic") {
+        if (["triliteral","augmented","verbTenses","nounDerivation"].includes(type)) {
+            const root = cleanRoot(v.root);
+            const form = type === "triliteral" ? "I مجرد" : (v.form || "II فعّل");
+            const p = arabicForm(root, form, v.bab);
+            return result(["ریشه",root.join(" - ")],["باب",form],["باب مجرد انتخابی",v.bab || "—"],["ماضی (هو)",p.past],["مضارع (هو)",p.mud],["مصدرِ قیاسی",p.masdar],["اسم فاعلِ قالبی",`مُ${root[0]}ْ${root[1]}ِ${root[2]}`],["اسم مفعولِ قالبی",`مُ${root[0]}ْ${root[1]}َ${root[2]}`],["نکته","این خروجی الگوی صرفی آموزشی است؛ حرکت و مصدر فعل‌های مجرد ممکن است سماعی باشد و باید با واژه‌نامه تطبیق داده شود."]);
+        }
+        if (type === "verbVoice") return out("تحلیل آموزشی",`برای تشخیص مجهول، فعل ماضی معمولاً بر وزن فُعِلَ و مضارع بر وزن يُفْعَلُ می‌آید. فعل واردشده: ${v.verb || "—"}. تشخیص قطعی به باب و زمان وابسته است.`);
+        if (type === "numbers") { const n=Number(v.number); if(!Number.isFinite(n)) throw new Error("عدد معتبر وارد کن."); return result(["عدد",n],["قاعده","اعداد ۳ تا ۱۰ معمولاً با معدود جمع و مخالف جنس می‌آیند؛ ۱ و ۲ با معدود در جنس هماهنگ‌اند." ]); }
+        if (type === "translation" || type === "meaning") {
+            const meaning = lookupMeaning("arabic", v.word || text);
+            return out("معنی", meaning || `برای «${v.word || text}» معنی قابل‌اعتماد در واژه‌نامه داخلی پیدا نشد. جمله کامل یا حرکت‌گذاری واژه را وارد کن؛ این برنامه نباید معنی حدسی بسازد.`);
+        }
+        const notes = {
+            grammarCase:"اعراب اصلی: رفع با ضمه، نصب با فتحه، جر با کسره و جزم با سکون؛ نشانه‌ها در مثنی و جمع متفاوت‌اند.",
+            syntax:"برای تجزیه، ابتدا فعل و فاعل یا مبتدا و خبر را پیدا کن؛ سپس مفعول، جار و مجرور، صفت و مضاف‌الیه را بررسی کن.",
+            translation:"ترجمه را با یافتن فعل، فاعل، مفعول و نقش حروف جر آغاز کن. متن واردشده: "+text,
+            rhetoric:"تشبیه دارای مشبه، مشبه‌به، ادات و وجه شبه است؛ استعاره یکی از دو طرف تشبیه را حذف می‌کند؛ کنایه معنای غیرمستقیم دارد.",
+            irregular:"فعل‌های معتل بر اساس جایگاه حرف علت به مثال، اجوف، ناقص و لفیف تقسیم می‌شوند. نمونه: "+(v.verb||"—"),
+            i3lal:"اعلال تغییر حرف علت برای آسانی تلفظ است؛ قلب، حذف و اسکان از صورت‌های مشهور آن‌اند.",
+            derivation:"مصدر و مشتقات باید بر اساس باب و کاربرد واژه بررسی شوند؛ همه مصدرها کاملاً قیاسی نیستند.",
+            conditional:"ادات شرط جازمه مانند إنْ و مَنْ فعل شرط و جواب شرط را مجزوم می‌کنند؛ برخی ادوات غیرجازم‌اند.",
+            exception:"ارکان استثنا: مستثنی‌منه، ادات استثنا و مستثنی. اعراب مستثنی به نوع جمله و ادات بستگی دارد.",
+        };
+        return out("راهنمای تحلیل",notes[type] || ("متن برای تحلیل: "+text));
+    }
+    if (category === "persian" || category === "advancedPersian") {
+        const notes = {
+            meaning: lookupMeaning("persian", v.word || text)
+                ? `«${v.word || text}»: ${lookupMeaning("persian", v.word || text)}`
+                : `برای «${v.word || text}» معنی دقیق در واژه‌نامه داخلی پیدا نشد. جمله کامل را وارد کن تا بافت مشخص شود؛ از ارائه معنی ساختگی خودداری می‌شود.`,
+            synonym: PERSIAN_SYNONYMS[String(v.word || "").trim()]
+                ? `مترادف‌های «${v.word}»: ${PERSIAN_SYNONYMS[String(v.word).trim()]}`
+                : `برای «${v.word || "این واژه"}» مترادف مطمئن در واژه‌نامه داخلی پیدا نشد.`,
+            grammarRole:`جمله: ${text}. روش تشخیص: فعل را پیدا کن؛ نهاد را با پرسش «چه کسی/چه چیزی؟» و مفعول را با «چه کسی را/چه چیزی را؟» بیاب. «را» نشانه رایج مفعول است.`,
+            sentence:`در جمله «${text}» فعل، نهاد، مفعول، متمم و مسند را جداگانه بررسی کن. گروه اسمی از هسته و وابسته‌های پیشین و پسین ساخته می‌شود.`,
+            rhetoric:"آرایه‌ها: تشبیه (مانند/چون)، استعاره (تشبیه فشرده)، تشخیص (جان‌بخشی)، کنایه، مجاز، اغراق، تضاد، تناقض‌نما، مراعات‌نظیر، تلمیح، واج‌آرایی، جناس و سجع. تشخیص دقیق به متن کامل وابسته است.",
+            spelling:`برای ویرایش «${v.word}»، نیم‌فاصله، همزه، نشانه‌گذاری و صورت معیار واژه را بررسی کن. نمونه: «می‌رود» با نیم‌فاصله نوشته می‌شود.`,
+            literature:"سه قلمرو: زبانی (واژگان و دستور)، ادبی (آرایه و موسیقی)، فکری (مفهوم و پیام). متن را در هر سه سطح تحلیل کن.",
+            prosody:`برای تقطیع «${text}»، ابتدا تلفظ واقعی را بنویس، سپس هجاهای کوتاه، بلند و کشیده را جدا کن. وزن دقیق به خوانش درست وابسته است.`,
+            literaryHistory:`برای ${v.author}، دوره، آثار شاخص، قالب شعری و ویژگی سبکی را بررسی کن. اطلاعات کلی باید با منبع درسی تطبیق داده شود.`,
+            semanticRelation:`دو متن: «${text}» و «${v.secondText}». برای قرابت، موضوع، پیام مشترک، کلیدواژه‌ها و رابطه علت و معلول را مقایسه کن.`,
+        };
+        return out("تحلیل و راهنما",notes[type] || "متن را از نظر معنا، دستور و آرایه بررسی کن.");
+    }
+    if (category === "english" || category === "advancedEnglish") {
+        const tips = {
+            meaning: lookupMeaning("english", v.word || text) || `معنی «${v.word || text}» هنوز در واژه‌نامه داخلی ثبت نشده است. می‌توانی یک واژه یا عبارت کوتاه‌تر وارد کنی.`,
+            tenses:`الگوی ${v.tense}: زمان فعل را بر اساس ساختار انتخاب کن. Present Simple: subject + base verb (با s برای سوم‌شخص مفرد).`,
+            parts:"اجزای اصلی: subject, verb, object, complement, adverbial. نقش کلمات: noun, verb, adjective, adverb, pronoun, preposition, conjunction.",
+            passive:"مجهول: object + مناسبِ be + past participle (+ by + agent). زمان فعل کمکی be باید با زمان جمله معلوم هماهنگ باشد.",
+            conditionals:"Zero: if + present, present. First: if + present, will + verb. Second: if + past, would + verb. Third: if + past perfect, would have + p.p. Mixed conditionals زمان شرط و نتیجه را ترکیب می‌کنند.",
+            modals:"توانایی: can/could؛ اجبار: must/have to؛ توصیه: should/ought to؛ احتمال: may/might/could؛ استنتاج: must/can’t. بعد از modal فعل ساده می‌آید.",
+            articles:"a/an برای اسم مفرد قابل‌شمارش و نامعین؛ the برای مورد مشخص؛ بدون article در کاربردهای کلی و برخی نام‌ها.",
+            prepositions:"حروف اضافه زمان: at (ساعت)، on (روز/تاریخ)، in (ماه/سال/بازه). مکان و کاربردهای دیگر وابسته به ترکیب واژگانی‌اند.",
+            reported:"در نقل‌قول غیرمستقیم، ضمیر و قید زمان/مکان و گاهی زمان فعل تغییر می‌کند؛ say و tell الگوهای متفاوت دارند.",
+            relative:"who برای انسان، which برای چیز، that در جمله‌های محدودکننده، whose برای مالکیت و where برای مکان.",
+            comparison:"صفات کوتاه: -er / -est؛ صفات بلند: more / most؛ بی‌قاعده: good-better-best, bad-worse-worst.",
+            wordFormation:"پسوندها: -ness, -ment, -tion, -able؛ پیشوندها: un-, re-, dis-, mis-. نقش دستوری واژه جدید را بررسی کن.",
+            phrasal:`فعل عبارتی «${v.word}» معمولاً معنایی اصطلاحی دارد؛ معنی و جداشدنی‌بودن آن باید در فرهنگ بررسی شود.`,
+            sentence:"در جمله‌های پیچیده، clause مستقل و وابسته، فاعل و فعل هر بند و نقش پیونددهنده‌ها را مشخص کن.",
+            inversion:"پس از قیدهای منفی مانند never و rarely، در ساختار رسمی وارونگی کمکی و فاعل رخ می‌دهد: Never have I seen...",
+            subjunctive:"در ساختارهایی مانند suggest, insist, demand می‌توان از base form استفاده کرد: They suggested that he be present.",
+            cleft:"ساختار تأکیدی: It is/was + focus + that/who... یا What-clause برای برجسته‌کردن بخش جمله.",
+            participle:"عبارت‌های participle با V-ing یا V3 می‌توانند اطلاعات زمانی، علّی یا وصفی بدهند؛ فاعل ضمنی باید با فاعل جمله اصلی هماهنگ باشد.",
+            advancedTenses:"Present perfect continuous: have/has been + V-ing؛ Past perfect: had + V3؛ Future perfect: will have + V3.",
+            connectors:"برای انسجام: however, moreover, consequently, whereas, nevertheless, in contrast, therefore. رابطه منطقی را درست انتخاب کن.",
+            academic:"واژگان آکادمیک را در قالب collocation یاد بگیر؛ مانند conduct research, significant impact, pose a challenge.",
+            translation:`ترجمه متن «${text}» باید معنا، لحن و ساختار را منتقل کند؛ ترجمه واژه‌به‌واژه همیشه درست نیست.`,
+        };
+        return out("Grammar / Explanation",tips[type] || "جمله را از نظر زمان، نقش کلمات و ساختار بندها بررسی کن.");
+    }
+    if (category === "advancedGeography") {
+        const num=k=>{const x=Number(v[k]);if(!Number.isFinite(x))throw new Error("همه ورودی‌ها باید عدد معتبر باشند.");return x;};
+        const rad=x=>x*Math.PI/180, R=6371;
+        if(type==="globe") return out("راهنما","کره تعاملی در بخش پایین نمایش داده می‌شود.");
+        if(type==="coordinates"||type==="projection") {const lat=num("lat"),lon=num("lon");if(Math.abs(lat)>90||Math.abs(lon)>180)throw new Error("عرض باید بین ۹۰- تا ۹۰ و طول بین ۱۸۰- تا ۱۸۰ باشد.");const x=R*rad(lon)*Math.cos(rad(lat)),y=R*rad(lat);return result(["عرض جغرافیایی",lat,"°"],["طول جغرافیایی",lon,"°"],["فاصله از استوا",Math.abs(lat)*111.32,"km"],["فاصله تقریبی از نصف‌النهار مبدأ",Math.abs(x),"km"],["مختصات مرکاتور ساده X",x,"km"],["مختصات مرکاتور ساده Y",y,"km"]);}
+        if(["distance","bearing"].includes(type)){const a=rad(num("lat1")),b=rad(num("lat2")),dl=rad(num("lon2")-num("lon1")),dp=b-a;const h=Math.sin(dp/2)**2+Math.cos(a)*Math.cos(b)*Math.sin(dl/2)**2;const d=2*R*Math.asin(Math.sqrt(Math.min(1,h)));const y=Math.sin(dl)*Math.cos(b),x=Math.cos(a)*Math.sin(b)-Math.sin(a)*Math.cos(b)*Math.cos(dl);const az=(Math.atan2(y,x)*180/Math.PI+360)%360;return result(["فاصله سطحی",d,"km"],["آزیموت آغازین",az,"°"]);}
+        if(type==="timezone"){const lon=num("lon"),utc=num("utc"),offset=Math.round(lon/15);return result(["منطقه زمانی خورشیدی تقریبی",lon/15,"ساعت نسبت به UTC"],["اختلاف ساعت استاندارد تقریبی",offset,"ساعت"],["ساعت محلی تخمینی",((utc+offset)%24+24)%24,"ساعت"]);}
+        if(type==="mapScale"){const d=num("mapDistance"),scale=num("scale");if(d<0||scale<=0)throw new Error("فاصله باید نامنفی و مقیاس مثبت باشد.");return result(["فاصله واقعی",d*scale/100000,"km"],["فاصله واقعی",d*scale,"cm"]);}
+        if(type==="gradient"){const rise=num("rise"),run=num("run");if(run===0)throw new Error("فاصله افقی نمی‌تواند صفر باشد.");return result(["شیب درصدی",rise/run*100,"%"],["زاویه شیب",Math.atan(rise/run)*180/Math.PI,"°"],["گرادیان",rise/run]);}
+        if(type==="population"){const pop=num("population"),area=num("area"),g=num("growth"),years=num("years");if(area<=0||pop<0||g<=-100)throw new Error("مساحت باید مثبت باشد و نرخ رشد بیشتر از ۱۰۰- درصد باشد.");return result(["تراکم جمعیت",pop/area,"نفر/km²"],["جمعیت پس از دوره",pop*(1+g/100)**years,"نفر"]);}
+        if(type==="climate"){const a=num("tmax"),b=num("tmin"),rain=num("rain");return result(["دامنه دمای سالانه",a-b,"°C"],["میانگین دو حد دما",(a+b)/2,"°C"],["بارش سالانه",rain,"mm"],["رده بارش",rain<250?"خشک":rain<500?"نیمه‌خشک":"مرطوب"]);}
+        if(type==="dayLength"){const lat=rad(num("lat")),dec=rad(num("declination"));const c=-Math.tan(lat)*Math.tan(dec);const h=c<=-1?180:c>=1?0:Math.acos(c)*180/Math.PI;return result(["طول روز تقریبی",2*h/15,"ساعت"]);}
+    }
+    throw new Error("این ابزار هنوز برای این حالت تعریف نشده است.");
+}
+
+
+const WORLD_GEOJSON_URL = "https://raw.githubusercontent.com/datasets/geo-countries/master/data/countries.geojson";
+const REST_COUNTRIES_URL = "https://restcountries.com/v3.1";
+
+function MapClickHandler({ onPick }) {
+    useMapEvents({
+        click(event) {
+            onPick(event.latlng.lat, event.latlng.lng);
+        },
+    });
+    return null;
+}
+
+function MapViewController({ point }) {
+    const map = useMap();
+    useEffect(() => {
+        if (point) map.flyTo([point.lat, point.lng], Math.max(map.getZoom(), 5), { duration: 1.1 });
+    }, [point?.lat, point?.lng, map]);
+    return null;
+}
+
+function Globe3D() {
+    const [view, setView] = useState("globe");
+    const [world, setWorld] = useState(null);
+    const [worldLoading, setWorldLoading] = useState(false);
+    const [worldError, setWorldError] = useState("");
+    const [selectedCountry, setSelectedCountry] = useState(null);
+    const [selectedPoint, setSelectedPoint] = useState({ lat: 20, lng: 0 });
+    const [pointInfo, setPointInfo] = useState(null);
+    const [searchText, setSearchText] = useState("");
+    const [searchLoading, setSearchLoading] = useState(false);
+    const [detailLoading, setDetailLoading] = useState(false);
+    const [isExpanded, setIsExpanded] = useState(false);
+    const [satellite, setSatellite] = useState(false);
+    const [showBorders, setShowBorders] = useState(false);
+    const [autoRotate, setAutoRotate] = useState(true);
+    const globeWrapRef = useRef(null);
+    const [globeSize, setGlobeSize] = useState({ width: 900, height: 520 });
+
+    useEffect(() => {
+        if (view !== "map" || !showBorders || world) return undefined;
+        let active = true;
+        const controller = new AbortController();
+        setWorldLoading(true);
+        setWorldError("");
+        fetch(WORLD_GEOJSON_URL, { signal: controller.signal })
+            .then((response) => {
+                if (!response.ok) throw new Error("دریافت مرز کشورها ناموفق بود.");
+                return response.json();
+            })
+            .then((data) => {
+                if (active) setWorld(data);
+            })
+            .catch((error) => {
+                if (active && error.name !== "AbortError") {
+                    setWorldError(error.message || "نقشه کشورها بارگذاری نشد.");
+                }
+            })
+            .finally(() => { if (active) setWorldLoading(false); });
+        return () => { active = false; controller.abort(); };
+    }, [view, showBorders, world]);
+
+    useEffect(() => {
+        const element = globeWrapRef.current;
+        if (!element) return undefined;
+        const updateSize = () => {
+            const width = Math.max(280, Math.floor(element.clientWidth));
+            const height = isExpanded
+                ? Math.max(420, Math.floor(window.innerHeight * 0.68))
+                : Math.max(360, Math.min(560, Math.floor(width * 0.62)));
+            setGlobeSize({ width, height });
+        };
+        updateSize();
+        const observer = new ResizeObserver(updateSize);
+        observer.observe(element);
+        window.addEventListener("resize", updateSize);
+        return () => {
+            observer.disconnect();
+            window.removeEventListener("resize", updateSize);
+        };
+    }, [isExpanded, view]);
+
+    useEffect(() => {
+        if (!isExpanded) return undefined;
+        const previousOverflow = document.body.style.overflow;
+        document.body.style.overflow = "hidden";
+        const onKeyDown = (event) => {
+            if (event.key === "Escape") setIsExpanded(false);
+        };
+        window.addEventListener("keydown", onKeyDown);
+        return () => {
+            document.body.style.overflow = previousOverflow;
+            window.removeEventListener("keydown", onKeyDown);
+        };
+    }, [isExpanded]);
+
+    const features = useMemo(() => world?.features || [], [world]);
+    const selectedCountryName = selectedCountry?.name?.common || selectedCountry?.name || "";
+
+    const getFeatureName = (feature) =>
+        feature?.properties?.ADMIN ||
+        feature?.properties?.name ||
+        feature?.properties?.NAME ||
+        feature?.properties?.name_en ||
+        "کشور ناشناخته";
+
+    const countryNameFa = (country) =>
+        country?.translations?.fas?.common ||
+        country?.translations?.per?.common ||
+        country?.name?.common ||
+        country?.name ||
+        "نامشخص";
+
+    const loadCountry = async (nameOrCode, moveToCapital = true) => {
+        if (!nameOrCode) return;
+        setDetailLoading(true);
+        try {
+            let response = await fetch(`${REST_COUNTRIES_URL}/name/${encodeURIComponent(nameOrCode)}?fullText=true`);
+            if (!response.ok) {
+                response = await fetch(`${REST_COUNTRIES_URL}/name/${encodeURIComponent(nameOrCode)}`);
+            }
+            if (!response.ok) throw new Error("اطلاعات این کشور پیدا نشد.");
+            const countries = await response.json();
+            const country = Array.isArray(countries) ? countries[0] : countries;
+            setSelectedCountry(country);
+            if (moveToCapital && country?.capitalInfo?.latlng?.length === 2) {
+                setSelectedPoint({ lat: country.capitalInfo.latlng[0], lng: country.capitalInfo.latlng[1] });
+            }
+        } catch (error) {
+            setSelectedCountry({
+                name: { common: nameOrCode, official: nameOrCode },
+                fallback: true,
+            });
+        } finally {
+            setDetailLoading(false);
+        }
+    };
+
+    const reverseLookup = async (lat, lng) => {
+        const point = { lat: Number(lat), lng: Number(lng) };
+        setSelectedPoint(point);
+        setPointInfo({ loading: true, displayName: "در حال دریافت اطلاعات مکان..." });
+        try {
+            const response = await fetch(
+                `https://nominatim.openstreetmap.org/reverse?format=jsonv2&lat=${point.lat}&lon=${point.lng}&zoom=10&addressdetails=1&accept-language=fa`
+            );
+            if (!response.ok) throw new Error("اطلاعات مکان در دسترس نیست.");
+            const data = await response.json();
+            const address = data.address || {};
+            setPointInfo({
+                displayName: data.display_name || "نام مکان ثبت نشده است",
+                country: address.country || "",
+                state: address.state || address.region || address.province || "",
+                city: address.city || address.town || address.village || address.municipality || "",
+                postcode: address.postcode || "",
+                type: data.type || data.category || "",
+            });
+            if (address.country) loadCountry(address.country, false);
+        } catch (error) {
+            setPointInfo({
+                displayName: "نام مکان دریافت نشد؛ مختصات دقیق در دسترس است.",
+                error: true,
+            });
+        }
+    };
+
+    const selectCountryFeature = (feature) => {
+        const name = getFeatureName(feature);
+        setPointInfo(null);
+        loadCountry(name);
+        const center = feature?.properties?.LABEL_X && feature?.properties?.LABEL_Y
+            ? { lat: Number(feature.properties.LABEL_Y), lng: Number(feature.properties.LABEL_X) }
+            : null;
+        if (center && Number.isFinite(center.lat) && Number.isFinite(center.lng)) {
+            setSelectedPoint(center);
+        }
+    };
+
+    const searchPlace = async (event) => {
+        event?.preventDefault();
+        const query = searchText.trim();
+        if (!query) return;
+        setSearchLoading(true);
+        try {
+            const response = await fetch(
+                `https://nominatim.openstreetmap.org/search?format=jsonv2&q=${encodeURIComponent(query)}&limit=1&addressdetails=1&accept-language=fa`
+            );
+            if (!response.ok) throw new Error("جست‌وجوی مکان انجام نشد.");
+            const results = await response.json();
+            if (!results.length) throw new Error("مکان موردنظر پیدا نشد.");
+            const item = results[0];
+            const lat = Number(item.lat);
+            const lng = Number(item.lon);
+            await reverseLookup(lat, lng);
+            setView("map");
+        } catch (error) {
+            setPointInfo({ error: true, displayName: error.message || "مکان پیدا نشد." });
+        } finally {
+            setSearchLoading(false);
+        }
+    };
+
+    const countryStyle = (feature) => {
+        const isSelected = selectedCountryName &&
+            getFeatureName(feature).toLowerCase() === selectedCountryName.toLowerCase();
+        return {
+            color: isSelected ? "#f59e0b" : "#64748b",
+            weight: isSelected ? 2.2 : 0.7,
+            opacity: showBorders ? 0.9 : 0,
+            fillColor: isSelected ? "#f59e0b" : "#3b82f6",
+            fillOpacity: isSelected ? 0.34 : 0.08,
+        };
+    };
+
+    const currencies = selectedCountry?.currencies
+        ? Object.values(selectedCountry.currencies).map((item) => `${item.name}${item.symbol ? ` (${item.symbol})` : ""}`).join("، ")
+        : "";
+    const languages = selectedCountry?.languages
+        ? Object.values(selectedCountry.languages).join("، ")
+        : "";
+    const formatNumber = (value) => Number.isFinite(Number(value))
+        ? new Intl.NumberFormat("fa-IR").format(Number(value))
+        : "نامشخص";
+
+
+    const panelClass = `globe-explorer ${isExpanded ? "globe-explorer-expanded" : ""}`;
+
+    return (
+        <section className={panelClass}>
+            <div className="globe-explorer-heading">
+                <div>
+                    <h2 className="calc-section-title">اطلس تعاملی زمین</h2>
+                    <p className="calc-subtitle">کشورها را انتخاب کن یا روی هر نقطه از زمین بزن تا مختصات و اطلاعات مکان را ببینی.</p>
+                </div>
+                <button type="button" className="calc-button secondary" onClick={() => setIsExpanded((value) => !value)}>
+                    {isExpanded ? "بستن نمای گسترده" : "باز کردن نقشه در اندازه بزرگ"}
+                </button>
+            </div>
+
+            <form className="globe-search" onSubmit={searchPlace}>
+                <input
+                    value={searchText}
+                    onChange={(event) => setSearchText(event.target.value)}
+                    placeholder="نام کشور، شهر یا مکان را جست‌وجو کن..."
+                    aria-label="جست‌وجوی مکان"
+                />
+                <button className="calc-button primary" type="submit" disabled={searchLoading}>
+                    {searchLoading ? "در حال جست‌وجو..." : "جست‌وجو"}
+                </button>
+            </form>
+
+            <div className="globe-toolbar">
+                <div className="globe-view-switch">
+                    <button type="button" className={`calc-button ${view === "globe" ? "primary" : "secondary"}`} onClick={() => setView("globe")}>کره سه‌بعدی</button>
+                    <button type="button" className={`calc-button ${view === "map" ? "primary" : "secondary"}`} onClick={() => setView("map")}>نقشه تخت</button>
+                </div>
+                <div className="globe-view-switch">
+                    {view === "globe" && (
+                        <button type="button" className="calc-button secondary" onClick={() => setAutoRotate((value) => !value)}>
+                            {autoRotate ? "توقف چرخش خودکار" : "چرخش خودکار"}
+                        </button>
+                    )}
+                    {view === "map" && (
+                        <button type="button" className="calc-button secondary" onClick={() => setSatellite((value) => !value)}>
+                            {satellite ? "نقشه خیابانی" : "نمای ماهواره‌ای"}
+                        </button>
+                    )}
+                    <button type="button" className="calc-button secondary" onClick={() => setShowBorders((value) => !value)}>
+                        {showBorders ? "پنهان‌کردن مرزها" : "نمایش مرز کشورها"}
+                    </button>
+                </div>
+            </div>
+
+            {worldLoading && <div className="globe-status">در حال بارگذاری مرز کشورها...</div>}
+            {worldError && <div className="calc-error">{worldError} ممکن است اتصال اینترنت یا منبع نقشه در دسترس نباشد.</div>}
+
+            <div className="globe-visual-area" ref={globeWrapRef}>
+                {view === "globe" ? (
+                    <div className="globe-renderer">
+                        <Suspense fallback={<div className="globe-status">در حال آماده‌سازی کره سه‌بعدی...</div>}>
+                        <Globe
+                            width={globeSize.width}
+                            height={globeSize.height}
+                            backgroundColor="#071426"
+                            globeImageUrl="https://unpkg.com/three-globe/example/img/earth-blue-marble.jpg"
+                            bumpImageUrl="https://unpkg.com/three-globe/example/img/earth-topology.png"
+                            backgroundImageUrl="https://unpkg.com/three-globe/example/img/night-sky.png"
+                            showAtmosphere
+                            atmosphereColor="#75bfff"
+                            atmosphereAltitude={0.18}
+                            onGlobeClick={({ lat, lng }) => reverseLookup(lat, lng)}
+                            pointsData={selectedPoint ? [selectedPoint] : []}
+                            pointLat={(point) => point.lat}
+                            pointLng={(point) => point.lng}
+                            pointColor={() => "#f59e0b"}
+                            pointRadius={0.42}
+                            pointAltitude={0.02}
+                            atmosphereTransitionDuration={500}
+                            animateIn
+                            autoRotate={autoRotate}
+                            autoRotateSpeed={0.45}
+                        />
+                        </Suspense>
+                    </div>
+                ) : (
+                    <div className="globe-leaflet-wrap">
+                        <MapContainer
+                            center={[selectedPoint.lat, selectedPoint.lng]}
+                            zoom={2}
+                            scrollWheelZoom
+                            worldCopyJump
+                            minZoom={2}
+                            maxZoom={18}
+                            className="globe-leaflet"
+                        >
+                            <TileLayer
+                                attribution={satellite
+                                    ? '&copy; Esri, Maxar, Earthstar Geographics'
+                                    : '&copy; OpenStreetMap contributors'}
+                                url={satellite
+                                    ? "https://server.arcgisonline.com/ArcGIS/rest/services/World_Imagery/MapServer/tile/{z}/{y}/{x}"
+                                    : "https://{s}.tile.openstreetmap.org/{z}/{x}/{y}.png"}
+                            />
+                            {showBorders && world && (
+                                <GeoJSON
+                                    key={`${selectedCountryName}-${showBorders}`}
+                                    data={world}
+                                    style={countryStyle}
+                                    onEachFeature={(feature, layer) => {
+                                        layer.on({
+                                            click: (event) => { event.originalEvent?.stopPropagation(); selectCountryFeature(feature); },
+                                        });
+                                        layer.bindTooltip(getFeatureName(feature), { sticky: true });
+                                    }}
+                                />
+                            )}
+                            {selectedPoint && (
+                                <CircleMarker
+                                    center={[selectedPoint.lat, selectedPoint.lng]}
+                                    radius={8}
+                                    pathOptions={{ color: "#ffffff", weight: 2, fillColor: "#f59e0b", fillOpacity: 1 }}
+                                />
+                            )}
+                            <MapClickHandler onPick={reverseLookup} />
+                            <MapViewController point={selectedPoint} />
+                        </MapContainer>
+                    </div>
+                )}
+            </div>
+
+            <div className="globe-coordinate-strip">
+                <div><span>عرض جغرافیایی</span><strong>{selectedPoint.lat.toFixed(5)}°</strong></div>
+                <div><span>طول جغرافیایی</span><strong>{selectedPoint.lng.toFixed(5)}°</strong></div>
+                <button type="button" className="calc-button secondary" onClick={() => {
+                    navigator.clipboard?.writeText(`${selectedPoint.lat}, ${selectedPoint.lng}`);
+                }}>کپی مختصات</button>
+            </div>
+
+            <div className="globe-details-grid">
+                <section className="globe-info-card">
+                    <h3>اطلاعات نقطه انتخاب‌شده</h3>
+                    {pointInfo?.loading ? <p>در حال دریافت اطلاعات...</p> : (
+                        <>
+                            <p><b>مکان:</b> {pointInfo?.displayName || "برای انتخاب مکان روی کره یا نقشه کلیک کن."}</p>
+                            {pointInfo?.country && <p><b>کشور:</b> {pointInfo.country}</p>}
+                            {pointInfo?.state && <p><b>استان / منطقه:</b> {pointInfo.state}</p>}
+                            {pointInfo?.city && <p><b>شهر:</b> {pointInfo.city}</p>}
+                            {pointInfo?.postcode && <p><b>کد پستی:</b> {pointInfo.postcode}</p>}
+                        </>
+                    )}
+                </section>
+
+                <section className="globe-info-card">
+                    <h3>مشخصات کشور</h3>
+                    {detailLoading ? <p>در حال دریافت اطلاعات کشور...</p> : selectedCountry ? (
+                        selectedCountry.fallback ? (
+                            <p>{selectedCountry.name?.common || "کشور انتخاب‌شده"}؛ اطلاعات تکمیلی این کشور دریافت نشد.</p>
+                        ) : (
+                            <>
+                                <p className="globe-country-name">{selectedCountry.flag || ""} {countryNameFa(selectedCountry)}</p>
+                                <p><b>نام رسمی:</b> {selectedCountry.name?.official || "نامشخص"}</p>
+                                <p><b>پایتخت:</b> {(selectedCountry.capital || []).join("، ") || "ندارد / ثبت نشده"}</p>
+                                <p><b>قاره:</b> {selectedCountry.region || "نامشخص"} / {selectedCountry.subregion || "نامشخص"}</p>
+                                <p><b>جمعیت:</b> {formatNumber(selectedCountry.population)} نفر</p>
+                                <p><b>مساحت:</b> {formatNumber(selectedCountry.area)} کیلومتر مربع</p>
+                                <p><b>زبان‌ها:</b> {languages || "نامشخص"}</p>
+                                <p><b>واحد پول:</b> {currencies || "نامشخص"}</p>
+                                <p><b>منطقه زمانی:</b> {(selectedCountry.timezones || []).join("، ") || "نامشخص"}</p>
+                                <p><b>کد کشور:</b> {selectedCountry.cca2 || "—"} / {selectedCountry.cca3 || "—"}</p>
+                            </>
+                        )
+                    ) : <p>روی یکی از کشورها کلیک کن تا مشخصات آن نمایش داده شود.</p>}
+                </section>
+            </div>
+            <p className="globe-data-note">برای کاهش فشار مرورگر، مرز کشورها فقط در نمای نقشه تخت و پس از فعال‌کردن گزینه نمایش مرزها بارگذاری می‌شوند. در کره سه‌بعدی می‌توانی نقطه‌ها را انتخاب کنی و برای انتخاب کشور از جست‌وجو یا نقشه تخت استفاده کنی. نقشه و نام مکان‌ها از منابع آنلاین دریافت می‌شوند. اطلاعات کشورها از پایگاه REST Countries و نام مکان انتخابی از OpenStreetMap می‌آید؛ ممکن است بعضی جزئیات برای همه نقاط موجود نباشد.</p>
+        </section>
+    );
 }
 
 /* =========================================================
@@ -1488,12 +2359,60 @@ function calculateMath(category, type, v) {
             }
 
             if (type === "thales") {
-                positive(a, "ضلع کوچک");
-                positive(b, "ضلع بزرگ");
-                positive(c, "ضلع متناظر");
-
+                positive(a, "ضلع کوچک"); positive(b, "ضلع بزرگ"); positive(c, "ضلع متناظر");
                 return result(["ضلع مجهول", b * c / a]);
             }
+            if (type === "parallelogram") {
+                positive(a, "قاعده"); positive(b, "ضلع کناری");
+                const rad = number(v.angle, "زاویه") * Math.PI / 180;
+                return result(["مساحت", a*b*Math.sin(rad)], ["محیط", 2*(a+b)], ["ارتفاع", b*Math.sin(rad)], ["قطر اول", Math.sqrt(a*a+b*b+2*a*b*Math.cos(rad))], ["قطر دوم", Math.sqrt(a*a+b*b-2*a*b*Math.cos(rad))]);
+            }
+            if (type === "trapezoid") {
+                positive(a, "قاعده بزرگ"); positive(b, "قاعده کوچک"); positive(h, "ارتفاع");
+                if (b > a) throw new Error("قاعده بزرگ باید از قاعده کوچک کمتر نباشد.");
+                const perimeter = a+b+number(v.c,"ضلع کناری اول")+number(v.d,"ضلع کناری دوم");
+                return result(["مساحت", (a+b)*h/2], ["محیط", perimeter], ["میانگین دو قاعده", (a+b)/2]);
+            }
+            if (type === "rhombus") {
+                positive(a, "ضلع"); const rad=number(v.angle,"زاویه")*Math.PI/180;
+                return result(["مساحت", a*a*Math.sin(rad)], ["محیط", 4*a], ["قطر بزرگ", Math.sqrt(2*a*a*(1+Math.cos(rad)))], ["قطر کوچک", Math.sqrt(2*a*a*(1-Math.cos(rad)))]);
+            }
+            if (type === "kite") { positive(a,"قطر اول"); positive(b,"قطر دوم"); return result(["مساحت",a*b/2]); }
+            if (type === "ellipse") {
+                positive(a,"نیم‌محور بزرگ"); positive(b,"نیم‌محور کوچک");
+                const major=Math.max(a,b), minor=Math.min(a,b);
+                const perimeter=Math.PI*(3*(major+minor)-Math.sqrt((3*major+minor)*(major+3*minor)));
+                return result(["مساحت",Math.PI*a*b],["محیط تقریبی رامانوجان",perimeter],["خروج از مرکز",Math.sqrt(1-(minor*minor)/(major*major))],["فاصله کانون تا مرکز",Math.sqrt(major*major-minor*minor)]);
+            }
+            if (type === "regularPolygon") {
+                const sides=Math.floor(number(v.n,"تعداد ضلع‌ها")); positive(a,"طول ضلع");
+                if(sides<3 || sides>10000) throw new Error("تعداد ضلع‌ها باید بین ۳ و ۱۰۰۰۰ باشد.");
+                const perimeter=sides*a, apothem=a/(2*Math.tan(Math.PI/sides));
+                return result(["محیط",perimeter],["مساحت",sides*a*a/(4*Math.tan(Math.PI/sides))],["زاویه داخلی هر رأس",(sides-2)*180/sides],["مجموع زاویه‌های داخلی",(sides-2)*180],["زاویه خارجی",360/sides],["شعاع دایره محیطی",a/(2*Math.sin(Math.PI/sides))],["شعاع دایره محاطی",apothem]);
+            }
+            if (type === "sector" || type === "arc") {
+                positive(r,"شعاع"); const deg=number(v.angle,"زاویه"); if(deg<0 || deg>360) throw new Error("زاویه باید بین صفر تا ۳۶۰ درجه باشد.");
+                const arcLength=2*Math.PI*r*deg/360;
+                return type === "arc" ? result(["طول کمان",arcLength],["زاویه به رادیان",deg*Math.PI/180]) : result(["مساحت قطاع",Math.PI*r*r*deg/360],["طول کمان",arcLength],["محیط قطاع",2*r+arcLength]);
+            }
+            if (type === "annulus") { positive(r,"شعاع بیرونی"); positive(number(v.innerR,"شعاع داخلی"),"شعاع داخلی"); if(number(v.innerR)>=r) throw new Error("شعاع داخلی باید از شعاع بیرونی کوچک‌تر باشد."); return result(["مساحت حلقه",Math.PI*(r*r-number(v.innerR)**2)],["محیط کل دو مرز",2*Math.PI*(r+number(v.innerR))]); }
+            if (type === "rectangularPrism") { positive(a,"طول"); positive(b,"عرض"); positive(c,"ارتفاع"); return result(["حجم",a*b*c],["مساحت کل",2*(a*b+a*c+b*c)],["قطر فضایی",Math.sqrt(a*a+b*b+c*c)],["مجموع طول یال‌ها",4*(a+b+c)]); }
+            if (type === "prism") { const ba=positive(number(v.baseArea),"مساحت قاعده"), bp=positive(number(v.basePerimeter),"محیط قاعده"); positive(h,"ارتفاع"); return result(["حجم",ba*h],["مساحت جانبی",bp*h],["مساحت کل",bp*h+2*ba]); }
+            if (type === "pyramid") { const ba=positive(number(v.baseArea),"مساحت قاعده"); positive(h,"ارتفاع"); return result(["حجم",ba*h/3]); }
+            if (type === "squarePyramid") { positive(a,"ضلع قاعده"); positive(h,"ارتفاع"); const slant=Math.sqrt(h*h+a*a/4); return result(["حجم",a*a*h/3],["ارتفاع مایل وجه",slant],["مساحت جانبی",2*a*slant],["مساحت کل",a*a+2*a*slant],["قطر فضایی",Math.sqrt(h*h+a*a/2)]); }
+            if (type === "frustum") { positive(r,"شعاع بزرگ"); const small=positive(number(v.innerR),"شعاع کوچک"); positive(h,"ارتفاع"); if(small>=r) throw new Error("شعاع کوچک باید از شعاع بزرگ کمتر باشد."); const slant=Math.sqrt(h*h+(r-small)**2); return result(["حجم",Math.PI*h*(r*r+r*small+small*small)/3],["ارتفاع مایل",slant],["مساحت جانبی",Math.PI*(r+small)*slant],["مساحت کل",Math.PI*(r+small)*slant+Math.PI*(r*r+small*small)]); }
+            if (["coordinateDistance","midpoint","slope","lineEquation"].includes(type)) {
+                const x1=number(v.x1,"x1"), y1=number(v.y1,"y1"), x2=number(v.x2,"x2"), y2=number(v.y2,"y2");
+                const dx=x2-x1, dy=y2-y1, dist=Math.hypot(dx,dy);
+                if(type==="coordinateDistance") return result(["فاصله دو نقطه",dist],["اختلاف x",dx],["اختلاف y",dy]);
+                if(type==="midpoint") return result(["مختصات نقطه میانی",`(${(x1+x2)/2}, ${(y1+y2)/2})`]);
+                if(type==="slope") { if(dx===0) return result(["شیب","تعریف‌نشده؛ خط عمودی است"],["معادله خط",`x = ${x1}`]); return result(["شیب",dy/dx],["زاویه خط با محور x",Math.atan(dy/dx)*180/Math.PI]); }
+                if(dx===0) return result(["معادله خط",`x = ${x1}`],["نوع خط","عمودی"]);
+                const m=dy/dx, intercept=y1-m*x1;
+                return result(["شیب",m],["عرض از مبدأ",intercept],["معادله خط",`y = ${fmt(m)}x ${intercept<0?"-":"+"} ${fmt(Math.abs(intercept))}`]);
+            }
+            if(type==="angle") { const deg=number(v.angle,"زاویه"); return result(["درجه",deg],["رادیان",deg*Math.PI/180],["گراد",deg*10/9],["دور",deg/360],["متمم (در صورت وجود)",deg<=90?90-deg:"ندارد"],["مکمل",180-deg]); }
+            if(type==="polygonAngles") { const sides=Math.floor(number(v.n,"تعداد ضلع‌ها")); if(sides<3) throw new Error("چندضلعی حداقل سه ضلع دارد."); return result(["مجموع زاویه‌های داخلی",(sides-2)*180],["هر زاویه داخلی در چندضلعی منتظم",(sides-2)*180/sides],["هر زاویه خارجی در چندضلعی منتظم",360/sides],["تعداد قطرها",sides*(sides-3)/2]); }
 
             break;
         }
@@ -1674,6 +2593,128 @@ function calculateMath(category, type, v) {
 /* =========================================================
    BASIC PHYSICS
 ========================================================= */
+
+
+function calculateAstronomy(category, type, v) {
+    const n = (key) => number(v[key], key);
+    const G = CONSTANTS.G;
+    const c = CONSTANTS.c;
+    const AU = 149597870700;
+    const LY = 9.460730472e15;
+    const PC = 3.085677581e16;
+    const M_SUN = 1.98847e30;
+    const R_SUN = 6.957e8;
+    const L_SUN = 3.828e26;
+    const SIGMA = 5.670374419e-8;
+
+    if (category === "astronomy") {
+        switch (type) {
+            case "lightTravel": {
+                const d = positive(n("astroDistance"), "فاصله");
+                const seconds = d / c;
+                return result(["زمان نور (ثانیه)", seconds], ["زمان نور (دقیقه)", seconds / 60], ["زمان نور (ساعت)", seconds / 3600], ["زمان نور (سال)", seconds / (365.25 * 86400)]);
+            }
+            case "astronomicalUnits": {
+                const value = positive(n("astroValue"), "مقدار");
+                const meters = value * ({ km: 1000, AU, ly: LY, pc: PC }[v.astroUnit] || 1);
+                return result(["متر", meters], ["کیلومتر", meters / 1000], ["واحد نجومی", meters / AU], ["سال نوری", meters / LY], ["پارسک", meters / PC]);
+            }
+            case "angularDiameter": {
+                const d = positive(n("objectDiameter"), "قطر");
+                const r = positive(n("objectDistance"), "فاصله");
+                const rad = 2 * Math.atan(d / (2 * r));
+                return result(["زاویه (رادیان)", rad], ["زاویه (درجه)", rad * 180 / Math.PI], ["زاویه (دقیقه قوسی)", rad * 180 / Math.PI * 60], ["زاویه (ثانیه قوسی)", rad * 180 / Math.PI * 3600]);
+            }
+            case "kepler": {
+                const days = positive(n("orbitalPeriodDays"), "دوره مداری");
+                const mass = positive(n("centralMassSolar"), "جرم مرکزی");
+                const years = days / 365.256;
+                const semiMajorAU = Math.cbrt(mass * years * years);
+                return result(["نیم‌محور بزرگ تقریبی (AU)", semiMajorAU], ["نیم‌محور بزرگ (km)", semiMajorAU * AU / 1000], ["دوره (سال)", years]);
+            }
+            case "surfaceGravity": {
+                const mass = positive(n("planetMass"), "جرم");
+                const radius = positive(n("planetRadius"), "شعاع");
+                return result(["گرانش سطحی (m/s²)", G * mass / radius ** 2], ["سرعت فرار (km/s)", Math.sqrt(2 * G * mass / radius) / 1000], ["چگالی میانگین (kg/m³)", mass / ((4 / 3) * Math.PI * radius ** 3)]);
+            }
+            case "apparentMagnitude": {
+                const M = n("absoluteMagnitude");
+                const d = positive(n("distanceParsec"), "فاصله");
+                const m = M + 5 * Math.log10(d) - 5;
+                return result(["قدر ظاهری", m], ["اختلاف قدر", m - M], ["نسبت شار به فاصله ۱۰ پارسک", 10 ** (-0.4 * (m - M))]);
+            }
+            case "parallax": {
+                const p = positive(n("parallaxArcsec"), "اختلاف منظر");
+                return result(["فاصله (پارسک)", 1 / p], ["فاصله (سال نوری)", 3.26156 / p], ["فاصله (AU)", PC / p / AU]);
+            }
+            case "moonPhase": {
+                const age = n("moonAgeDays");
+                if (age < 0 || age > 29.53059) throw new Error("سن ماه باید بین ۰ تا ۲۹٫۵۳ روز باشد.");
+                const phase = (1 - Math.cos(2 * Math.PI * age / 29.53059)) / 2;
+                const names = age < 1.85 ? "ماه نو" : age < 5.54 ? "هلال افزاینده" : age < 9.23 ? "تربیع اول" : age < 12.92 ? "کوژ افزاینده" : age < 16.61 ? "بدر" : age < 20.30 ? "کوژ کاهنده" : age < 23.99 ? "تربیع آخر" : age < 27.68 ? "هلال کاهنده" : "ماه نو";
+                return result(["فاز روشن تقریبی (۰ تا ۱)", phase], ["درصد بخش روشن", phase * 100], ["مرحله تقریبی", names], ["روز تا ماه کامل (تقریبی)", (14.765 - age + 29.53059) % 29.53059]);
+            }
+            default: throw new Error("روش نجومی ناشناخته است.");
+        }
+    }
+
+    switch (type) {
+        case "blackbody": {
+            const T = positive(n("blackbodyTemperature"), "دما");
+            return result(["شار تابشی سطح (W/m²)", SIGMA * T ** 4], ["طول موج اوج (m)", 2.897771955e-3 / T], ["طول موج اوج (nm)", 2.897771955e6 / T]);
+        }
+        case "redshift": {
+            const observed = positive(n("observedWavelength"), "طول موج مشاهده‌شده");
+            const emitted = positive(n("emittedWavelength"), "طول موج گسیل‌شده");
+            const z = observed / emitted - 1;
+            return result(["انتقال به سرخ z", z], ["درصد تغییر طول موج", z * 100], ["تفسیر", z > 0 ? "انتقال به سرخ" : z < 0 ? "انتقال به آبی" : "بدون انتقال"]);
+        }
+        case "hubble": {
+            const d = positive(n("hubbleDistanceMpc"), "فاصله");
+            const H0 = positive(n("hubbleConstant"), "ثابت هابل");
+            return result(["سرعت دورشدن (km/s)", H0 * d], ["سرعت دورشدن (m/s)", H0 * d * 1000]);
+        }
+        case "escapeVelocity": {
+            const mass = positive(n("astroMass"), "جرم");
+            const radius = positive(n("astroRadius"), "فاصله از مرکز");
+            return result(["سرعت فرار (m/s)", Math.sqrt(2 * G * mass / radius)], ["سرعت فرار (km/s)", Math.sqrt(2 * G * mass / radius) / 1000]);
+        }
+        case "orbitalSpeed": {
+            const mass = positive(n("orbitMass"), "جرم مرکزی");
+            const radius = positive(n("orbitRadius"), "شعاع مدار");
+            return result(["سرعت مداری دایره‌ای (m/s)", Math.sqrt(G * mass / radius)], ["سرعت مداری (km/s)", Math.sqrt(G * mass / radius) / 1000]);
+        }
+        case "orbitalPeriod": {
+            const mass = positive(n("periodMass"), "جرم مرکزی");
+            const radius = positive(n("periodRadius"), "شعاع مدار");
+            const period = 2 * Math.PI * Math.sqrt(radius ** 3 / (G * mass));
+            return result(["دوره تناوب (s)", period], ["دوره تناوب (دقیقه)", period / 60], ["دوره تناوب (ساعت)", period / 3600], ["دوره تناوب (روز)", period / 86400]);
+        }
+        case "stellarLuminosity": {
+            const radius = positive(n("starRadiusSolar"), "شعاع ستاره") * R_SUN;
+            const T = positive(n("starTemperature"), "دمای سطح");
+            const L = 4 * Math.PI * radius ** 2 * SIGMA * T ** 4;
+            return result(["درخشندگی (W)", L], ["درخشندگی بر حسب خورشید", L / L_SUN], ["درخشندگی (erg/s)", L * 1e7]);
+        }
+        case "telescopeResolution": {
+            const D = positive(n("telescopeDiameter"), "قطر دهانه");
+            const wavelength = positive(n("telescopeWavelength"), "طول موج");
+            const arcsec = 1.22 * wavelength / D * 206265;
+            return result(["حد تفکیک (رادیان)", 1.22 * wavelength / D], ["حد تفکیک (ثانیه قوسی)", arcsec], ["حد تفکیک (میلی‌ثانیه قوسی)", arcsec * 1000]);
+        }
+        case "schwarzschild": {
+            const mass = positive(n("blackHoleMass"), "جرم");
+            const radius = 2 * G * mass / c ** 2;
+            return result(["شعاع شوارتزشیلد (m)", radius], ["شعاع شوارتزشیلد (km)", radius / 1000]);
+        }
+        case "stellarFlux": {
+            const L = positive(n("starLuminosity"), "درخشندگی");
+            const d = positive(n("starDistance"), "فاصله");
+            return result(["شار دریافتی (W/m²)", L / (4 * Math.PI * d ** 2)]);
+        }
+        default: throw new Error("روش نجوم پیشرفته ناشناخته است.");
+    }
+}
 
 function calculatePhysics(type, v) {
     const n = (key) => number(v[key], key);
@@ -2353,28 +3394,459 @@ function Graph({ expression, xmin, xmax }) {
     );
 }
 
+function getElementValence(symbol) {
+    const e = ELEMENT_BY_SYMBOL[symbol];
+    if (!e) return 0;
+    const common = {H:1,He:2,Li:1,Be:2,B:3,C:4,N:5,O:6,F:7,Ne:8,Na:1,Mg:2,Al:3,Si:4,P:5,S:6,Cl:7,Ar:8,K:1,Ca:2,Ga:3,Ge:4,As:5,Se:6,Br:7,Kr:8,Rb:1,Sr:2,In:3,Sn:4,Sb:5,Te:6,I:7,Xe:8,Cs:1,Ba:2,Tl:3,Pb:4,Bi:5,Po:6,At:7,Rn:8};
+    if (common[symbol] !== undefined) return common[symbol];
+    if (e.group >= 13) return e.group - 10;
+    if (e.group === 1) return 1;
+    if (e.group === 2) return 2;
+    return 2; // ظرفیت رایج ساده‌شده برای فلزهای واسطه و عناصر داخلی
+}
+
+function expandFormulaAtoms(formula, maxAtoms = 28) {
+    const counts = parseChemicalFormula(formula);
+    const atoms = [];
+    Object.entries(counts).forEach(([symbol, count]) => {
+        for (let i = 0; i < count; i++) atoms.push(symbol);
+    });
+    if (atoms.length > maxAtoms) throw new Error(`برای نمایش تصویری، تعداد اتم‌ها باید حداکثر ${maxAtoms} باشد.`);
+    return atoms;
+}
+
+function inferFormulaSkeleton(formula) {
+    const counts = parseChemicalFormula(formula);
+    const atoms = expandFormulaAtoms(formula);
+    const heavy = atoms.map((s, i) => ({s, i})).filter(x => x.s !== 'H' && x.s !== 'He');
+    const bonds = [];
+    const degree = atoms.map(() => 0);
+    // فرمول مولکولی اتصال یکتا را مشخص نمی‌کند؛ این اسکلت فقط یک حدس آموزشی است.
+    if (heavy.length > 1) {
+        for (let i = 1; i < heavy.length; i++) {
+            bonds.push([heavy[i-1].i, heavy[i].i]);
+            degree[heavy[i-1].i]++; degree[heavy[i].i]++;
+        }
+    }
+    const hydrogenIndices = atoms.map((s,i)=>s==='H'?i:-1).filter(i=>i>=0);
+    const capacities = atoms.map((s)=>Math.max(0, ({H:1,C:4,N:3,O:2,F:1,Cl:1,Br:1,I:1,B:3,Si:4,P:3,S:2}[s] ?? (ELEMENT_BY_SYMBOL[s]?.group===1?1:ELEMENT_BY_SYMBOL[s]?.group===2?2:2))));
+    hydrogenIndices.forEach((h, k) => {
+        const candidates = heavy.length ? heavy.map(x=>x.i) : atoms.map((_,i)=>i).filter(i=>i!==h);
+        const target = candidates.filter(i=>degree[i] < capacities[i]).sort((a,b)=>degree[a]-degree[b])[0];
+        if (target !== undefined) { bonds.push([target,h]); degree[target]++; degree[h]++; }
+    });
+    // در مولکول‌های دواتمی هم‌عنصر، پیوند چندگانه رایج را به‌صورت تخمینی نمایش می‌دهیم.
+    let bondOrders = bonds.map(()=>1);
+    if (atoms.length===2 && atoms[0]===atoms[1]) {
+        const order = ({O:2,N:3,H:1,F:1,Cl:1,Br:1,I:1}[atoms[0]] || 1);
+        bondOrders = bonds.map(()=>order);
+    }
+    return {atoms, bonds, bondOrders, counts};
+}
+
+function layoutMoleculeAtoms(atomSymbols) {
+    const n = atomSymbols.length;
+    const cx=180, cy=125, rx=Math.min(135, 35+n*5), ry=Math.min(88, 25+n*3.2);
+    return atomSymbols.map((s,i)=>{
+        const angle = -Math.PI/2 + (2*Math.PI*i/Math.max(1,n));
+        return {s, x:cx+Math.cos(angle)*rx, y:cy+Math.sin(angle)*ry};
+    });
+}
+
+function getElementColor(symbol) {
+    const family = ELEMENT_BY_SYMBOL[symbol]?.family;
+    const palette = {alkali:'#dc8b35',alkaline:'#d6ad45',transition:'#e87979',post:'#8b9cf6',metalloid:'#14a3a3',nonmetal:'#4b9b70',halogen:'#60a5fa',noble:'#9b83d5',lanthanoid:'#d17ab4',actinoid:'#b87955'};
+    return palette[family] || '#8b5cf6';
+}
+
 function LewisStructure({ formula }) {
-    const models={H2O:{atoms:[{x:150,y:110,s:"O"},{x:75,y:160,s:"H"},{x:225,y:160,s:"H"}],bonds:[[0,1],[0,2]],dots:[[150,65],[150,80]]},NH3:{atoms:[{x:150,y:110,s:"N"},{x:70,y:175,s:"H"},{x:230,y:175,s:"H"},{x:150,y:35,s:"H"}],bonds:[[0,1],[0,2],[0,3]],dots:[[135,75],[165,75]]},CH4:{atoms:[{x:150,y:110,s:"C"},{x:70,y:45,s:"H"},{x:230,y:45,s:"H"},{x:70,y:180,s:"H"},{x:230,y:180,s:"H"}],bonds:[[0,1],[0,2],[0,3],[0,4]],dots:[]},CO2:{atoms:[{x:70,y:110,s:"O"},{x:150,y:110,s:"C"},{x:230,y:110,s:"O"}],bonds:[[0,1],[1,2]],dots:[[55,75],[85,75],[215,75],[245,75]]}};
-    const key=String(formula||"").replace(/\s/g,"");const model=models[key];if(!model)return <p className="calc-subtitle">نمایش لوویس تصویری در این نسخه برای H₂O، NH₃، CH₄ و CO₂ آماده است؛ برای فرمول‌های دیگر تعداد الکترون‌های ظرفیت در نتیجه محاسبه می‌شود.</p>;
-    return <div className="molecule-stage"><svg viewBox="0 0 300 220" role="img" aria-label={`ساختار لوویس ${key}`}>{model.bonds.map(([a,b],i)=><line key={i} x1={model.atoms[a].x} y1={model.atoms[a].y} x2={model.atoms[b].x} y2={model.atoms[b].y} stroke="currentColor" strokeWidth="3"/>)}{model.dots.map(([x,y],i)=><g key={i}><circle cx={x-4} cy={y} r="3" fill="currentColor"/><circle cx={x+4} cy={y} r="3" fill="currentColor"/></g>)}{model.atoms.map((a,i)=><text key={i} x={a.x} y={a.y+6} textAnchor="middle" fontSize="22" fill="currentColor" fontWeight="700">{a.s}</text>)}</svg></div>;
+    let model;
+    try { model = inferFormulaSkeleton(formula); }
+    catch (e) { return <p className="calc-error">{e.message}</p>; }
+    const atoms = layoutMoleculeAtoms(model.atoms);
+    const colors = {H:'#f8fafc',C:'#374151',N:'#2563eb',O:'#dc2626',F:'#16a34a',Cl:'#16a34a',Br:'#a16207',I:'#7e22ce',S:'#eab308',P:'#ea580c'};
+    const lonePairs = model.atoms.map((s,i)=>{
+        const val=getElementValence(s);
+        const used=model.bonds.reduce((sum,b,j)=>sum+(b.includes(i)?model.bondOrders[j]:0),0);
+        return Math.max(0, Math.min(4, Math.floor((val-used)/2)));
+    });
+    return <div className="molecule-stage">
+        <svg viewBox="0 0 360 250" role="img" aria-label={`ساختار لوویس تخمینی ${formula}`}>
+            {model.bonds.map(([a,b],i)=>{const A=atoms[a],B=atoms[b],order=model.bondOrders[i]||1;return Array.from({length:order},(_,j)=>{const off=(j-(order-1)/2)*5;const dx=B.x-A.x,dy=B.y-A.y,len=Math.hypot(dx,dy)||1;return <line key={`${i}-${j}`} x1={A.x+(-dy/len)*off} y1={A.y+(dx/len)*off} x2={B.x+(-dy/len)*off} y2={B.y+(dx/len)*off} stroke="currentColor" strokeWidth="2.5"/>;});})}
+            {atoms.map((a,i)=><g key={i}>
+                <circle cx={a.x} cy={a.y} r="16" fill={colors[a.s]||getElementColor(a.s)} stroke="#64748b" strokeWidth="1.5"/>
+                <text x={a.x} y={a.y+5} textAnchor="middle" fontSize="13" fill={a.s==='H'?'#111827':'white'} fontWeight="700">{a.s}</text>
+                {Array.from({length:lonePairs[i]},(_,j)=>{const angle=(-Math.PI/2)+(j*2*Math.PI/Math.max(1,lonePairs[i]));const x=a.x+Math.cos(angle)*23,y=a.y+Math.sin(angle)*23;return <g key={j}><circle cx={x-2.5} cy={y} r="2" fill="currentColor"/><circle cx={x+2.5} cy={y} r="2" fill="currentColor"/></g>;})}
+            </g>)}
+        </svg>
+        <p><b>{formula}</b> · {model.atoms.length} اتم · {model.bonds.length} اتصال تخمینی</p>
+        <p className="calc-subtitle">این تصویر برای هر فرمول معتبر ساخته می‌شود، اما اتصال اتم‌ها از روی فرمول مولکولی قابل تعیین قطعی نیست. برای ساختار لوویس دقیق، ساختار اتصال یا SMILES لازم است؛ جفت‌الکترون‌ها نیز بر پایه ظرفیت ساده‌شده‌اند.</p>
+    </div>;
 }
 
 function MoleculeModel({ formula }) {
-    const [display,setDisplay]=useState("ball");
-    const models = {
-        H2O:{atoms:[{x:150,y:95,s:"O"},{x:85,y:155,s:"H"},{x:215,y:155,s:"H"}],bonds:[[0,1],[0,2]]},
-        CO2:{atoms:[{x:70,y:120,s:"O"},{x:150,y:120,s:"C"},{x:230,y:120,s:"O"}],bonds:[[0,1],[1,2]]},
-        CH4:{atoms:[{x:150,y:120,s:"C"},{x:80,y:65,s:"H"},{x:220,y:65,s:"H"},{x:80,y:180,s:"H"},{x:220,y:180,s:"H"}],bonds:[[0,1],[0,2],[0,3],[0,4]]},
-        NH3:{atoms:[{x:150,y:110,s:"N"},{x:80,y:175,s:"H"},{x:220,y:175,s:"H"},{x:150,y:35,s:"H"}],bonds:[[0,1],[0,2],[0,3]]},
-        O2:{atoms:[{x:105,y:120,s:"O"},{x:195,y:120,s:"O"}],bonds:[[0,1]]},
-        N2:{atoms:[{x:105,y:120,s:"N"},{x:195,y:120,s:"N"}],bonds:[[0,1]]},
-        HCl:{atoms:[{x:105,y:120,s:"H"},{x:195,y:120,s:"Cl"}],bonds:[[0,1]]},
-    };
-    const key=String(formula||"").replace(/\s/g,""); const model=models[key];
-    if(!model) return <p className="calc-subtitle">برای نمایش توپ‌ومیله، فعلاً فرمول‌های H₂O، CO₂، CH₄، NH₃، O₂، N₂ و HCl پشتیبانی می‌شوند.</p>;
-    const colors={H:"#f8fafc",C:"#374151",N:"#2563eb",O:"#dc2626",Cl:"#16a34a"};
-    return <div className="molecule-stage"><div className="calc-actions"><button className={`calc-button ${display==="ball"?"primary":"secondary"}`} onClick={()=>setDisplay("ball")}>توپ و میله</button><button className={`calc-button ${display==="space"?"primary":"secondary"}`} onClick={()=>setDisplay("space")}>فضای پرشده</button></div><svg className={display==="space"?"molecule-space":"molecule-ball"} viewBox="0 0 300 230" role="img" aria-label={`مدل مولکولی ${key}`}>{display==="ball"&&model.bonds.map(([a,b],i)=><line key={i} x1={model.atoms[a].x} y1={model.atoms[a].y} x2={model.atoms[b].x} y2={model.atoms[b].y} stroke="currentColor" strokeWidth="9" strokeLinecap="round"/>)}{model.atoms.map((a,i)=><g key={i}><circle cx={a.x} cy={a.y} r={display==="space"?(a.s==="H"?43:53):(a.s==="H"?19:25)} fill={colors[a.s]||"#a78bfa"} stroke="#64748b" strokeWidth="2" opacity={display==="space"?0.9:1}/>{display==="ball"&&<text x={a.x} y={a.y+5} textAnchor="middle" fontSize="14" fill={a.s==="H"?"#111827":"white"} fontWeight="700">{a.s}</text>}</g>)}</svg><p>{key} | {display==="space"?"مدل فضای پرشده شماتیک":"مدل توپ‌ومیله شماتیک"}</p></div>;
+    const [display,setDisplay]=useState('ball');
+    let model;
+    try { model=inferFormulaSkeleton(formula); }
+    catch(e) { return <p className="calc-error">{e.message}</p>; }
+    const atoms=layoutMoleculeAtoms(model.atoms);
+    const colors={H:'#f8fafc',C:'#374151',N:'#2563eb',O:'#dc2626',F:'#16a34a',Cl:'#16a34a',Br:'#a16207',I:'#7e22ce',S:'#eab308',P:'#ea580c'};
+    return <div className="molecule-stage">
+        <div className="calc-actions">
+            <button className={`calc-button ${display==='ball'?'primary':'secondary'}`} onClick={()=>setDisplay('ball')}>توپ و میله</button>
+            <button className={`calc-button ${display==='space'?'primary':'secondary'}`} onClick={()=>setDisplay('space')}>فضای پرشده</button>
+        </div>
+        <svg className={display==='space'?'molecule-space':'molecule-ball'} viewBox="0 0 360 250" role="img" aria-label={`مدل مولکولی شماتیک ${formula}`}>
+            {display==='ball'&&model.bonds.map(([a,b],i)=>{const A=atoms[a],B=atoms[b];return <g key={i}>{Array.from({length:model.bondOrders[i]||1},(_,j)=><line key={j} x1={A.x} y1={A.y+(j-(model.bondOrders[i]-1)/2)*5} x2={B.x} y2={B.y+(j-(model.bondOrders[i]-1)/2)*5} stroke="currentColor" strokeWidth="8" strokeLinecap="round"/>)}</g>;})}
+            {atoms.map((a,i)=><g key={i}><circle cx={a.x} cy={a.y} r={display==='space'?(a.s==='H'?25:34):(a.s==='H'?15:21)} fill={colors[a.s]||getElementColor(a.s)} stroke="#64748b" strokeWidth="2" opacity=".95"/>{display==='ball'&&<text x={a.x} y={a.y+4} textAnchor="middle" fontSize="12" fill={a.s==='H'?'#111827':'white'} fontWeight="700">{a.s}</text>}</g>)}
+        </svg>
+        <p><b>{formula}</b> · نمایش {display==='space'?'فضای پرشده':'توپ‌ومیله'}</p>
+        <p className="calc-subtitle">این مدل برای همه فرمول‌های قابل‌تجزیه ساخته می‌شود؛ هندسه و اتصال‌ها تخمینی‌اند و جایگزین ساختار سه‌بعدی تجربی یا محاسبات کوانتومی نیستند.</p>
+    </div>;
 }
+
+/* =========================================================
+   ONLINE TRANSLATION (MyMemory)
+   Public endpoint: no API key is embedded in the frontend.
+========================================================= */
+const TRANSLATION_LANGUAGES = [
+    ["fa", "فارسی"],
+    ["en", "English"],
+    ["ar", "العربية"],
+];
+
+function detectTranslationLanguage(text) {
+    if (/[پچژگکی]/.test(text)) return "fa";
+    if (/[\u0600-\u06FF]/.test(text)) return "ar";
+    if (/[A-Za-z]/.test(text)) return "en";
+    throw new Error("زبان متن تشخیص داده نشد. متن فارسی، انگلیسی یا عربی وارد کن.");
+}
+
+function splitTextByUtf8Bytes(text, maxBytes = 430) {
+    const encoder = new TextEncoder();
+    const chunks = [];
+    let chunk = "";
+    let size = 0;
+    for (const char of text) {
+        const charSize = encoder.encode(char).length;
+        if (size + charSize > maxBytes && chunk) {
+            chunks.push(chunk);
+            chunk = "";
+            size = 0;
+        }
+        chunk += char;
+        size += charSize;
+    }
+    if (chunk) chunks.push(chunk);
+    return chunks;
+}
+
+async function translateOnline(text, sourceLanguage, targetLanguage) {
+    const cleanText = String(text || "").trim();
+    if (!cleanText) throw new Error("متنی برای ترجمه وارد کن.");
+    if (new TextEncoder().encode(cleanText).length > 12000) {
+        throw new Error("متن خیلی طولانی است. فعلاً هر بار حداکثر ۱۲ کیلوبایت متن وارد کن.");
+    }
+
+    const detectedSource = sourceLanguage === "auto"
+        ? detectTranslationLanguage(cleanText)
+        : sourceLanguage;
+    let target = targetLanguage;
+    if (detectedSource === target) {
+        target = detectedSource === "fa" ? "en" : "fa";
+    }
+
+    const chunks = splitTextByUtf8Bytes(cleanText);
+    const translated = [];
+    for (const chunk of chunks) {
+        const params = new URLSearchParams({
+            q: chunk,
+            langpair: `${detectedSource}|${target}`,
+            mt: "1",
+        });
+        const response = await fetch(`https://api.mymemory.translated.net/get?${params.toString()}`, {
+            method: "GET",
+            headers: { Accept: "application/json" },
+        });
+        if (!response.ok) {
+            throw new Error(`سرویس ترجمه پاسخ نداد (HTTP ${response.status}). کمی بعد دوباره تلاش کن.`);
+        }
+        const data = await response.json();
+        if (Number(data.responseStatus) !== 200 || !data.responseData?.translatedText) {
+            throw new Error(data.responseDetails || "ترجمه انجام نشد؛ ممکن است سهمیه روزانه سرویس تمام شده باشد.");
+        }
+        translated.push(data.responseData.translatedText);
+    }
+
+    return {
+        text: translated.join(""),
+        source: detectedSource,
+        target,
+        chunks: chunks.length,
+    };
+}
+
+
+const ASTRONOMY_BODIES = [
+    { name:"خورشید", en:"Sun", radius:1.05, distance:0, color:0xffb52e, info:"ستاره مرکز منظومه شمسی؛ منبع اصلی نور و انرژی زمین." },
+    { name:"عطارد", en:"Mercury", radius:.13, distance:2.1, color:0x9b9388, info:"نزدیک‌ترین سیاره به خورشید؛ سطح سنگی و دهانه‌های برخوردی فراوان." },
+    { name:"زهره", en:"Venus", radius:.22, distance:2.9, color:0xd9a66c, info:"سیاره‌ای سنگی با جو بسیار چگال و اثر گلخانه‌ای شدید." },
+    { name:"زمین", en:"Earth", radius:.24, distance:3.9, color:0x318bd8, info:"سیاره دارای آب مایع پایدار و تنها جهان شناخته‌شده دارای حیات." },
+    { name:"مریخ", en:"Mars", radius:.18, distance:5.0, color:0xc65b3b, info:"سیاره سرخ؛ دارای آتشفشان‌های عظیم و نشانه‌هایی از آب گذشته." },
+    { name:"مشتری", en:"Jupiter", radius:.62, distance:7.1, color:0xd5ad83, info:"بزرگ‌ترین سیاره منظومه شمسی؛ غول گازی با طوفان بزرگ سرخ." },
+    { name:"زحل", en:"Saturn", radius:.52, distance:9.1, color:0xd7c18d, info:"غول گازی مشهور به سامانه حلقه‌های گسترده." },
+    { name:"اورانوس", en:"Uranus", radius:.36, distance:11.0, color:0x83d5dc, info:"غول یخی با محور چرخش بسیار مایل." },
+    { name:"نپتون", en:"Neptune", radius:.35, distance:12.8, color:0x426ce0, info:"دورترین سیاره شناخته‌شده منظومه شمسی؛ دارای بادهای بسیار سریع." },
+];
+
+function Astronomy3DLab() {
+    const mountRef = useRef(null);
+    const [sceneMode, setSceneMode] = useState("solar");
+    const [selected, setSelected] = useState("زمین");
+    const [isPaused, setIsPaused] = useState(false);
+    const [speed, setSpeed] = useState(1);
+    const [ready, setReady] = useState(false);
+
+    useEffect(() => {
+        let renderer, frame, observer, cleanup = () => {};
+        let alive = true;
+        import("three").then((THREE) => {
+            if (!alive || !mountRef.current) return;
+            const host = mountRef.current;
+            const width = Math.max(320, host.clientWidth);
+            const height = Math.max(360, host.clientHeight || 470);
+            const scene = new THREE.Scene();
+            scene.background = new THREE.Color(0x030817);
+            const camera = new THREE.PerspectiveCamera(45, width / height, 0.1, 500);
+            camera.position.set(0, 12, 21);
+            camera.lookAt(0, 0, 0);
+            renderer = new THREE.WebGLRenderer({ antialias: true, alpha: false });
+            renderer.setPixelRatio(Math.min(window.devicePixelRatio || 1, 1.5));
+            renderer.setSize(width, height);
+            renderer.outputColorSpace = THREE.SRGBColorSpace;
+            host.appendChild(renderer.domElement);
+            scene.add(new THREE.AmbientLight(0xffffff, 1.1));
+            const keyLight = new THREE.PointLight(0xffffff, 3.2, 100);
+            keyLight.position.set(0, 0, 0);
+            scene.add(keyLight);
+            const objects = [];
+            const starGeometry = new THREE.BufferGeometry();
+            const starPositions = [];
+            for (let i=0;i<650;i++) {
+                const radius = 35 + Math.random()*100;
+                const theta = Math.random()*Math.PI*2;
+                const phi = Math.acos(2*Math.random()-1);
+                starPositions.push(radius*Math.sin(phi)*Math.cos(theta), radius*Math.cos(phi), radius*Math.sin(phi)*Math.sin(theta));
+            }
+            starGeometry.setAttribute("position", new THREE.Float32BufferAttribute(starPositions,3));
+            const stars = new THREE.Points(starGeometry,new THREE.PointsMaterial({color:0xffffff,size:.12}));
+            scene.add(stars);
+
+            const makeSphere = (radius,color,emissive=0x000000) => new THREE.Mesh(
+                new THREE.SphereGeometry(radius, sceneMode==="solar"?28:48, sceneMode==="solar"?20:32),
+                new THREE.MeshStandardMaterial({color, roughness:.82, metalness:.02, emissive, emissiveIntensity:.3})
+            );
+            if (sceneMode === "solar") {
+                const sun = makeSphere(1.05,0xffa51e,0xff6a00);
+                scene.add(sun); objects.push({name:"خورشید",mesh:sun});
+                const glow = new THREE.Mesh(new THREE.SphereGeometry(1.22,32,24),new THREE.MeshBasicMaterial({color:0xffa52c,transparent:true,opacity:.12,side:THREE.BackSide}));
+                scene.add(glow);
+                ASTRONOMY_BODIES.slice(1).forEach((body,index) => {
+                    const orbit = new THREE.Mesh(new THREE.RingGeometry(body.distance-.008,body.distance+.008,120),new THREE.MeshBasicMaterial({color:0x72809b,transparent:true,opacity:.48,side:THREE.DoubleSide}));
+                    orbit.rotation.x=Math.PI/2; scene.add(orbit);
+                    const mesh=makeSphere(body.radius,body.color);
+                    mesh.position.set(body.distance,0,0); scene.add(mesh);
+                    if(body.name==="زحل"){
+                        const ring=new THREE.Mesh(new THREE.RingGeometry(.68,.95,64),new THREE.MeshBasicMaterial({color:0xcab98e,side:THREE.DoubleSide,transparent:true,opacity:.8}));
+                        ring.rotation.x=Math.PI/2.5; mesh.add(ring);
+                    }
+                    objects.push({name:body.name,mesh,orbit:body.distance,phase:index*.8});
+                });
+                camera.position.set(0,16,23); camera.lookAt(0,0,0);
+            } else if (sceneMode === "earth") {
+                const earth=makeSphere(3,0x2176c7);
+                scene.add(earth);
+                const cloud= new THREE.Mesh(new THREE.SphereGeometry(3.045,48,32),new THREE.MeshBasicMaterial({color:0xd9f4ff,transparent:true,opacity:.10,wireframe:true}));
+                scene.add(cloud);
+                const moon=makeSphere(.82,0xb7b9bf); moon.position.set(6,0,0); scene.add(moon);
+                const orbit=new THREE.Mesh(new THREE.RingGeometry(5.98,6.02,120),new THREE.MeshBasicMaterial({color:0x9aa9c3,transparent:true,opacity:.5,side:THREE.DoubleSide}));
+                orbit.rotation.x=Math.PI/2; scene.add(orbit);
+                objects.push({name:"زمین",mesh:earth},{name:"ماه",mesh:moon});
+                camera.position.set(0,7,12); camera.lookAt(0,0,0);
+            } else if (sceneMode === "blackhole") {
+                const hole=makeSphere(1.8,0x020205);
+                scene.add(hole);
+                const disk=new THREE.Mesh(new THREE.RingGeometry(2.2,5.5,128),new THREE.MeshBasicMaterial({color:0xff6b23,side:THREE.DoubleSide,transparent:true,opacity:.78}));
+                disk.rotation.x=.18; scene.add(disk);
+                const inner=new THREE.Mesh(new THREE.RingGeometry(1.95,2.4,128),new THREE.MeshBasicMaterial({color:0xffd18a,side:THREE.DoubleSide,transparent:true,opacity:.9}));
+                inner.rotation.x=.18; scene.add(inner);
+                objects.push({name:"سیاه‌چاله",mesh:hole});
+                camera.position.set(0,8,12); camera.lookAt(0,0,0);
+            } else {
+                const star=makeSphere(2.5,0xffc15a,0xff8a00); scene.add(star);
+                const corona=new THREE.Mesh(new THREE.SphereGeometry(2.85,48,32),new THREE.MeshBasicMaterial({color:0xff9a32,transparent:true,opacity:.12,side:THREE.BackSide}));
+                scene.add(corona); objects.push({name:"ستاره",mesh:star});
+                camera.position.set(0,5,10); camera.lookAt(0,0,0);
+            }
+
+            const raycaster=new THREE.Raycaster();
+            const pointer=new THREE.Vector2();
+            let dragging=false, moved=false, previousX=0, previousY=0;
+            const spherical=new THREE.Spherical().setFromVector3(camera.position);
+            const onPointerDown=(event)=>{dragging=true;moved=false;previousX=event.clientX;previousY=event.clientY;};
+            const onPointerMove=(event)=>{
+                if(!dragging)return;
+                const dx=event.clientX-previousX,dy=event.clientY-previousY;
+                if(Math.abs(dx)+Math.abs(dy)>2)moved=true;
+                previousX=event.clientX;previousY=event.clientY;
+                spherical.theta-=dx*.006;
+                spherical.phi=Math.max(.18,Math.min(Math.PI-.18,spherical.phi+dy*.006));
+                camera.position.setFromSpherical(spherical);camera.lookAt(0,0,0);
+            };
+            const onPointerUp=()=>{dragging=false;};
+            const onWheel=(event)=>{event.preventDefault();spherical.radius=Math.max(5,Math.min(45,spherical.radius+event.deltaY*.018));camera.position.setFromSpherical(spherical);camera.lookAt(0,0,0);};
+            const onClick=(event)=>{ 
+                if(moved){moved=false;return;}
+                const rect=renderer.domElement.getBoundingClientRect();
+                pointer.x=((event.clientX-rect.left)/rect.width)*2-1;
+                pointer.y=-((event.clientY-rect.top)/rect.height)*2+1;
+                raycaster.setFromCamera(pointer,camera);
+                const hit=raycaster.intersectObjects(objects.map(x=>x.mesh),true)[0];
+                if(hit){
+                    let root=hit.object;
+                    while(root.parent && !objects.some(x=>x.mesh===root)) root=root.parent;
+                    const found=objects.find(x=>x.mesh===root);
+                    if(found) setSelected(found.name);
+                }
+            };
+            renderer.domElement.addEventListener("click",onClick);
+            renderer.domElement.addEventListener("pointerdown",onPointerDown);
+            renderer.domElement.addEventListener("pointermove",onPointerMove);
+            window.addEventListener("pointerup",onPointerUp);
+            renderer.domElement.addEventListener("wheel",onWheel,{passive:false});
+            let last=0, angle=0;
+            const animate=(time)=>{
+                frame=requestAnimationFrame(animate);
+                const delta=Math.min((time-last)/1000,.05); last=time;
+                if(!isPaused){
+                    angle+=delta*speed*.22;
+                    objects.forEach((item,index)=>{
+                        if(item.orbit) {
+                            item.mesh.position.x=Math.cos(angle/(.55+index*.17)+item.phase)*item.orbit;
+                            item.mesh.position.z=Math.sin(angle/(.55+index*.17)+item.phase)*item.orbit;
+                            item.mesh.rotation.y+=delta*.5;
+                        } else item.mesh.rotation.y+=delta*.12;
+                    });
+                    stars.rotation.y+=delta*.003;
+                }
+                renderer.render(scene,camera);
+            };
+            animate(0);
+            const resize=()=>{
+                if(!host.isConnected) return;
+                const w=Math.max(320,host.clientWidth),h=Math.max(360,host.clientHeight||470);
+                camera.aspect=w/h; camera.updateProjectionMatrix(); renderer.setSize(w,h);
+            };
+            observer=new ResizeObserver(resize); observer.observe(host);
+            setReady(true);
+            cleanup=()=>{
+                cancelAnimationFrame(frame); observer?.disconnect();
+                renderer.domElement.removeEventListener("click",onClick);
+                renderer.domElement.removeEventListener("pointerdown",onPointerDown);
+                renderer.domElement.removeEventListener("pointermove",onPointerMove);
+                window.removeEventListener("pointerup",onPointerUp);
+                renderer.domElement.removeEventListener("wheel",onWheel);
+                scene.traverse(obj=>{obj.geometry?.dispose(); if(obj.material){(Array.isArray(obj.material)?obj.material:[obj.material]).forEach(m=>m.dispose());}});
+                renderer.dispose(); if(renderer.domElement.parentNode===host) host.removeChild(renderer.domElement);
+            };
+        }).catch(()=>setReady(false));
+        return ()=>{alive=false;cleanup(); if(frame) cancelAnimationFrame(frame); observer?.disconnect();};
+    },[sceneMode,isPaused,speed]);
+
+    const body=ASTRONOMY_BODIES.find(x=>x.name===selected);
+    const description=sceneMode==="solar"?(body?.info || "جرم انتخاب‌شده در مدل منظومه شمسی."):sceneMode==="earth"?(selected==="ماه"?"ماه تنها قمر طبیعی زمین است و با گرانش زمین در مدار می‌ماند.":"زمین سیاره‌ای سنگی است و ماه در اطراف آن گردش می‌کند."):sceneMode==="blackhole"?"مدل آموزشی سیاه‌چاله: ناحیه مرکزی تاریک و قرص برافزایشی داغ.":"مدل شماتیک یک ستاره و لایه‌های بیرونی آن.";
+    return <section className="calc-card astro-lab" dir="rtl">
+        <h2 className="calc-section-title">آزمایشگاه سه‌بعدی نجوم</h2>
+        <p className="calc-subtitle">مدل تعاملی آموزشی؛ برای چرخاندن دیدگاه، روی صحنه بکش و برای انتخاب جرم روی آن کلیک کن. اندازه‌ها و فاصله‌ها در این نمایش شماتیک هستند.</p>
+        <div className="astro-controls">
+            <select value={sceneMode} onChange={e=>{setSceneMode(e.target.value);setSelected(e.target.value==="earth"?"زمین":e.target.value==="blackhole"?"سیاه‌چاله":e.target.value==="star"?"ستاره":"زمین");}}>
+                <option value="solar">منظومه شمسی سه‌بعدی</option><option value="earth">زمین و ماه</option><option value="star">ساختار ستاره</option><option value="blackhole">سیاه‌چاله و قرص برافزایشی</option>
+            </select>
+            <button type="button" className="calc-button secondary" onClick={()=>setIsPaused(x=>!x)}>{isPaused?"ادامه حرکت":"توقف حرکت"}</button>
+            <label>سرعت <input aria-label="سرعت انیمیشن" type="range" min=".2" max="4" step=".2" value={speed} onChange={e=>setSpeed(Number(e.target.value))}/></label>
+        </div>
+        <div ref={mountRef} className="astro-canvas" aria-label="مدل سه‌بعدی نجومی">
+            {!ready && <span>در حال آماده‌سازی مدل سه‌بعدی...</span>}
+        </div>
+        <div className="astro-detail">
+            <strong>{selected}</strong><p>{description}</p>
+            {sceneMode==="solar" && <div className="astro-planet-list">{ASTRONOMY_BODIES.map(b=><button type="button" key={b.name} className={selected===b.name?"active":""} onClick={()=>setSelected(b.name)}>{b.name}</button>)}</div>}
+        </div>
+    </section>;
+}
+
+const PLANET_ELEMENTS = {
+  عطارد:{a:.38709927,e:.20563593,I:7.00497902,L:252.2503235,peri:77.4577963,node:48.3307659},
+  زهره:{a:.72333566,e:.00677672,I:3.39467605,L:181.9790995,peri:131.6024672,node:76.6798434},
+  زمین:{a:1.00000261,e:.01671123,I:-.00001531,L:100.4645717,peri:102.9376819,node:0},
+  مریخ:{a:1.52371034,e:.09339410,I:1.84969142,L:-4.55343205,peri:-23.9436296,node:49.5595389},
+  مشتری:{a:5.20288700,e:.04838624,I:1.30439695,L:34.3964405,peri:14.7284798,node:100.4739091},
+  زحل:{a:9.53667594,e:.05386179,I:2.48599187,L:49.9542442,peri:92.5988783,node:113.6624245},
+  اورانوس:{a:19.18916464,e:.04725744,I:.77263783,L:313.2381045,peri:170.9542763,node:74.0169250},
+  نپتون:{a:30.06992276,e:.00859048,I:1.77004347,L:-55.1200297,peri:44.9647623,node:131.7842257}
+};
+const BRIGHT_STARS = [
+ {name:"شباهنگ",en:"Sirius",ra:101.287155,dec:-16.716116,mag:-1.46,dist:8.6,constellation:"کلب اکبر"},
+ {name:"سهیل",en:"Canopus",ra:95.987878,dec:-52.695661,mag:-.74,dist:310,constellation:"شاه‌تخته"},
+ {name:"آلفا قنطورس",en:"Rigil Kentaurus",ra:219.902058,dec:-60.833993,mag:-.27,dist:4.37,constellation:"قنطورس"},
+ {name:"نگهبان شمال",en:"Arcturus",ra:213.9153,dec:19.18241,mag:-.05,dist:36.7,constellation:"عَوّا"},
+ {name:"وگا",en:"Vega",ra:279.234735,dec:38.783689,mag:.03,dist:25.0,constellation:"شلیاق"},
+ {name:"رجل‌الجبار",en:"Rigel",ra:78.634467,dec:-8.201639,mag:.13,dist:860,constellation:"جبار"},
+ {name:"ابط‌الجوزا",en:"Betelgeuse",ra:88.792939,dec:7.407064,mag:.42,dist:550,constellation:"جبار"},
+ {name:"دَبَران",en:"Aldebaran",ra:68.980163,dec:16.509302,mag:.85,dist:65,constellation:"ثور"},
+ {name:"سروش",en:"Altair",ra:297.695827,dec:8.868322,mag:.77,dist:16.7,constellation:"عقاب"},
+ {name:"قلب‌العقرب",en:"Antares",ra:247.351915,dec:-26.432002,mag:1.06,dist:550,constellation:"کژدم"},
+ {name:"قائد",en:"Polaris",ra:37.954561,dec:89.264109,mag:1.98,dist:445,constellation:"خرس کوچک"},
+ {name:"رِدف",en:"Deneb",ra:310.357979,dec:45.280338,mag:1.25,dist:2600,constellation:"دجاجه"}
+];
+const rad = d => d*Math.PI/180;
+const deg = r => r*180/Math.PI;
+const norm360 = x => ((x%360)+360)%360;
+function julianDate(date){ return date.getTime()/86400000+2440587.5; }
+function heliocentricPlanet(name,jd){
+ const el=PLANET_ELEMENTS[name], T=(jd-2451545)/36525;
+ const a=el.a, e=el.e, inc=rad(el.I), L=norm360(el.L), peri=rad(el.peri), node=rad(el.node);
+ const meanMotion=0.9856076686/Math.pow(a,1.5);
+ const M=rad(norm360(L+meanMotion*(jd-2451545)-el.peri)); let E=M;
+ for(let i=0;i<8;i++) E-= (E-e*Math.sin(E)-M)/(1-e*Math.cos(E));
+ const xv=a*(Math.cos(E)-e), yv=a*Math.sqrt(1-e*e)*Math.sin(E);
+ const w=peri-node, v=Math.atan2(yv,xv), r=Math.hypot(xv,yv), u=v+w;
+ return {x:r*(Math.cos(node)*Math.cos(u)-Math.sin(node)*Math.sin(u)*Math.cos(inc)),y:r*(Math.sin(node)*Math.cos(u)+Math.cos(node)*Math.sin(u)*Math.cos(inc)),z:r*Math.sin(u)*Math.sin(inc)};
+}
+function equatorialFromVector(v){ const eps=rad(23.4392911), y=v.y*Math.cos(eps)-v.z*Math.sin(eps), z=v.y*Math.sin(eps)+v.z*Math.cos(eps), r=Math.hypot(v.x,y,z); return {ra:norm360(deg(Math.atan2(y,v.x))),dec:deg(Math.asin(z/r)),distance:r}; }
+function siderealDegrees(jd,longitude){const T=(jd-2451545)/36525;return norm360(280.46061837+360.98564736629*(jd-2451545)+.000387933*T*T-T*T*T/38710000+longitude);}
+function horizontal(ra,dec,jd,lat,lon){const H=rad(norm360(siderealDegrees(jd,lon)-ra)>180?norm360(siderealDegrees(jd,lon)-ra)-360:norm360(siderealDegrees(jd,lon)-ra));const p=rad(lat),d=rad(dec);const alt= Math.asin(Math.sin(p)*Math.sin(d)+Math.cos(p)*Math.cos(d)*Math.cos(H));const az= Math.atan2(-Math.sin(H)*Math.cos(d),Math.sin(d)*Math.cos(p)-Math.cos(d)*Math.sin(p)*Math.cos(H));return {alt:deg(alt),az:norm360(deg(az))};}
+function AstronomyPositionLab(){
+ const [when,setWhen]=useState(()=>{const d=new Date();return new Date(d.getTime()-d.getTimezoneOffset()*60000).toISOString().slice(0,16)});
+ const [lat,setLat]=useState("53.5511"),[lon,setLon]=useState("9.9937"),[selected,setSelected]=useState("زمین"),[tab,setTab]=useState("planets");
+ const date=new Date(when), jd=julianDate(date), earth=heliocentricPlanet("زمین",jd);
+ const planets=Object.keys(PLANET_ELEMENTS).map(name=>{const p=heliocentricPlanet(name,jd),g={x:p.x-earth.x,y:p.y-earth.y,z:p.z-earth.z};const eq=equatorialFromVector(g);return {name,...p,...eq,helio:Math.hypot(p.x,p.y,p.z),sky:horizontal(eq.ra,eq.dec,jd,Number(lat)||0,Number(lon)||0)};});
+ const stars=BRIGHT_STARS.map(s=>({...s,sky:horizontal(s.ra,s.dec,jd,Number(lat)||0,Number(lon)||0)}));
+ const current=planets.find(p=>p.name===selected)||stars.find(s=>s.name===selected);
+ const fmt=n=>Number(n).toFixed(3);
+ return <section className="calc-card astro-position" dir="rtl">
+  <h2 className="calc-section-title">موقعیت نجومی بر پایه تاریخ و مکان</h2>
+  <p className="calc-subtitle">مختصات مداری سیاره‌ها با عناصر مداری مرجع J2000 و حل معادله کپلر محاسبه می‌شوند. ستاره‌ها از مختصات کاتالوگی استفاده می‌کنند. این ابزار برای آموزش و رصد آماتوری است، نه ناوبری دقیق رصدخانه‌ای.</p>
+  <div className="astro-controls"><label>تاریخ و ساعت <input type="datetime-local" value={when} onChange={e=>setWhen(e.target.value)}/></label><label>عرض جغرافیایی ° <input type="number" step=".0001" value={lat} onChange={e=>setLat(e.target.value)}/></label><label>طول جغرافیایی ° <input type="number" step=".0001" value={lon} onChange={e=>setLon(e.target.value)}/></label><button type="button" className="calc-button secondary" onClick={()=>{setLat("53.5511");setLon("9.9937");}}>هامبورگ</button></div>
+  <div className="astro-controls"><button type="button" className={tab==="planets"?"calc-button":"calc-button secondary"} onClick={()=>{setTab("planets");setSelected("زمین");}}>سیاره‌ها</button><button type="button" className={tab==="stars"?"calc-button":"calc-button secondary"} onClick={()=>{setTab("stars");setSelected("شباهنگ");}}>ستاره‌ها</button><button type="button" className="calc-button secondary" onClick={()=>setWhen(new Date(Date.now()+86400000).toISOString().slice(0,16))}>۲۴ ساعت بعد</button><button type="button" className="calc-button secondary" onClick={()=>setWhen(new Date(Date.now()-86400000).toISOString().slice(0,16))}>۲۴ ساعت قبل</button></div>
+  <div className="astro-position-grid"><div className="astro-position-list">{(tab==="planets"?planets:stars).map(o=><button type="button" key={o.name} className={selected===o.name?"active":""} onClick={()=>setSelected(o.name)}><strong>{o.name}</strong><small>{tab==="planets"?`${fmt(o.helio)} AU از خورشید`: `قدر ${o.mag} · ${o.dist} سال نوری`}</small></button>)}</div>
+  <div className="astro-position-data"><h3>{current?.name||"جرم را انتخاب کن"}</h3>{current&&<><p>مختصات سماوی: بُعد راست {fmt(current.ra)}° ، میل {fmt(current.dec)}°</p><p>موقعیت ظاهری در آسمان محل ناظر: ارتفاع {fmt(current.sky.alt)}° ، سمت {fmt(current.sky.az)}°</p>{tab==="planets"?<><p>مختصات خورشیدمرکزی (AU): X={fmt(current.x)} ، Y={fmt(current.y)} ، Z={fmt(current.z)}</p><p>فاصله از خورشید: {fmt(current.helio)} واحد نجومی · فاصله از زمین: {fmt(current.distance)} واحد نجومی</p></>:<><p>فاصله تقریبی: {current.dist} سال نوری · قدر ظاهری: {current.mag}</p><p>صورت فلکی: {current.constellation} · مختصات کاتالوگی J2000</p></>}</>}</div></div>
+  <h3 className="calc-section-title">نقشه آسمان از محل ناظر</h3><p className="calc-subtitle">مرکز نقشه سمت‌الرأس و دایره بیرونی افق است. شمال در بالای نقشه و شرق در سمت راست نمایش داده می‌شود.</p>
+  <svg className="astro-sky-map" viewBox="0 0 360 360" role="img" aria-label="نقشه موقعیت اجرام در آسمان"><circle cx="180" cy="180" r="158" fill="#071326" stroke="#71839f" strokeWidth="1.5"/><circle cx="180" cy="180" r="105" fill="none" stroke="#344761" strokeDasharray="4 5"/><circle cx="180" cy="180" r="52" fill="none" stroke="#344761" strokeDasharray="4 5"/><path d="M180 22V338 M22 180H338" stroke="#344761" strokeWidth="1"/><text x="180" y="15" textAnchor="middle" fill="#dce7ff" fontSize="10">شمال</text><text x="180" y="354" textAnchor="middle" fill="#dce7ff" fontSize="10">جنوب</text><text x="345" y="183" textAnchor="end" fill="#dce7ff" fontSize="10">شرق</text><text x="15" y="183" textAnchor="start" fill="#dce7ff" fontSize="10">غرب</text>{[...planets,...stars].filter(o=>o.sky.alt>0).map(o=>{const rr=158*(90-o.sky.alt)/90, x=180+rr*Math.sin(rad(o.sky.az)), y=180-rr*Math.cos(rad(o.sky.az));return <g key={o.name}><circle cx={x} cy={y} r={selected===o.name?5:3} fill={PLANET_ELEMENTS[o.name]?"#65c7ff":"#ffe39a"} stroke={selected===o.name?"#ffffff":"none"} strokeWidth="1.5"/><text x={x+7} y={y-6} fill="#f2f6ff" fontSize="9">{o.name}</text></g>;})}</svg>
+  <p className="astro-footnote">ارتفاع مثبت یعنی جرم بالای افق است؛ ارتفاع منفی یعنی زیر افق قرار دارد. برای سیاره‌ها، مختصات با مدل مداری کم‌دقت محاسبه می‌شود و اثر اغتشاش‌های گرانشی، حرکت نوری و تصحیحات دقیق رصدی کامل نیست.</p>
+ </section>;
+}
+
 
 /* =========================================================
    MAIN CALCULATOR
@@ -2389,6 +3861,12 @@ export default function Calculator() {
     const [history, setHistory] = useState([]);
     const [showHistory, setShowHistory] = useState(false);
     const [selectedElement, setSelectedElement] = useState(8);
+    const [translationSource, setTranslationSource] = useState("auto");
+    const [translationTarget, setTranslationTarget] = useState("fa");
+    const [translationLoading, setTranslationLoading] = useState(false);
+
+    const isOnlineTranslation = ["arabic", "advancedArabic", "persian", "advancedPersian", "english", "advancedEnglish"].includes(category)
+        && ["meaning", "translation"].includes(type);
 
     const currentInputs = INPUTS[category]?.[type] || [];
 
@@ -2412,21 +3890,31 @@ export default function Calculator() {
         }));
     };
 
-    const calculate = () => {
+    const calculate = async () => {
         try {
             setError("");
 
             let output;
 
-            if (category === "physics") {
-                output = calculatePhysics(type, values);
-            } else if (category === "advancedPhysics") {
-                output = calculateAdvancedPhysics(type, values);
-            } else if (category === "chemistry") {
-                output = calculateChemistry(type, values);
-            } else {
-                output = calculateMath(category, type, values);
-            }
+            if (isOnlineTranslation) {
+                const inputText = String(values.word || values.sentenceText || values.context || "").trim();
+                setTranslationLoading(true);
+                const translated = await translateOnline(inputText, translationSource, translationTarget);
+                setTranslationTarget(translated.target);
+                const languageName = (code) => TRANSLATION_LANGUAGES.find(([id]) => id === code)?.[1] || code;
+                output = result(
+                    ["زبان مبدأ", languageName(translated.source)],
+                    ["زبان مقصد", languageName(translated.target)],
+                    ["متن اصلی", inputText],
+                    ["ترجمه", translated.text],
+                    ["روش ترجمه", "ترجمه آنلاین ماشینی؛ برای متن تخصصی بازبینی شود"]
+                );
+            } else if (category === "physics") output = calculatePhysics(type, values);
+            else if (category === "advancedPhysics") output = calculateAdvancedPhysics(type, values);
+            else if (category === "astronomy" || category === "advancedAstronomy") output = calculateAstronomy(category, type, values);
+            else if (category === "chemistry") output = calculateChemistry(type, values);
+            else if (["arabic", "advancedArabic", "persian", "advancedPersian", "english", "advancedEnglish", "advancedGeography"].includes(category)) output = calculateLanguage(category, type, values);
+            else output = calculateMath(category, type, values);
 
             setAnswers(output);
 
@@ -2443,6 +3931,8 @@ export default function Calculator() {
         } catch (err) {
             setAnswers([]);
             setError(err.message || "خطایی در محاسبه رخ داد.");
+        } finally {
+            setTranslationLoading(false);
         }
     };
 
@@ -2466,6 +3956,7 @@ export default function Calculator() {
 
     const isGraph = category === "functions" && type === "graph";
     const isPeriodicTable = category === "chemistry" && type === "periodicTable";
+    const isAstronomy = category === "astronomy" || category === "advancedAstronomy";
     const selectedElementData = ELEMENTS[selectedElement - 1];
 
     return (
@@ -2528,6 +4019,136 @@ export default function Calculator() {
                     margin-bottom: 18px;
                     box-shadow: 0 5px 25px rgba(30, 30, 60, 0.035);
                 }
+
+                .globe-explorer {
+                    width: 100%;
+                    background: var(--calc-card);
+                    border: 1px solid var(--calc-border);
+                    border-radius: 20px;
+                    padding: 20px;
+                    margin: 18px 0;
+                    box-shadow: 0 5px 25px rgba(30, 30, 60, 0.035);
+                }
+
+                .globe-explorer-expanded {
+                    position: fixed;
+                    inset: 0;
+                    z-index: 99999;
+                    overflow-y: auto;
+                    border: 0;
+                    border-radius: 0;
+                    margin: 0;
+                    padding: 18px clamp(12px, 3vw, 40px);
+                    background: var(--calc-bg, #f5f6fb);
+                }
+
+                .globe-explorer-heading,
+                .globe-toolbar,
+                .globe-search,
+                .globe-coordinate-strip {
+                    display: flex;
+                    align-items: center;
+                    justify-content: space-between;
+                    gap: 12px;
+                    flex-wrap: wrap;
+                }
+
+                .globe-explorer-heading { margin-bottom: 16px; }
+                .globe-explorer-heading .calc-section-title { margin-bottom: 5px; }
+                .globe-search { margin-bottom: 14px; }
+                .globe-search input {
+                    flex: 1;
+                    min-width: 180px;
+                    padding: 12px 14px;
+                    border: 1px solid var(--calc-border);
+                    border-radius: 11px;
+                    background: var(--calc-card);
+                    color: var(--calc-text);
+                    font: inherit;
+                }
+                .globe-toolbar { margin-bottom: 12px; }
+                .globe-view-switch { display: flex; gap: 8px; flex-wrap: wrap; }
+                .globe-visual-area {
+                    width: 100%;
+                    min-height: 360px;
+                    overflow: hidden;
+                    border-radius: 16px;
+                    background: #071426;
+                    border: 1px solid rgba(100, 116, 139, .25);
+                }
+                .globe-renderer {
+                    width: 100%;
+                    min-height: 360px;
+                    display: flex;
+                    justify-content: center;
+                    align-items: center;
+                    overflow: hidden;
+                }
+                .globe-renderer canvas { display: block; max-width: 100%; }
+                .globe-leaflet-wrap { width: 100%; height: min(68vh, 650px); min-height: 390px; direction: ltr; }
+                .globe-leaflet { width: 100%; height: 100%; z-index: 1; background: #dbeafe; }
+                .globe-coordinate-strip {
+                    justify-content: flex-start;
+                    padding: 13px 0;
+                    border-bottom: 1px solid var(--calc-border);
+                }
+                .globe-coordinate-strip > div {
+                    display: flex;
+                    flex-direction: column;
+                    gap: 3px;
+                    min-width: 130px;
+                }
+                .globe-coordinate-strip span { color: var(--calc-muted); font-size: 11px; }
+                .globe-coordinate-strip strong { font-size: 14px; direction: ltr; text-align: right; }
+                .globe-details-grid {
+                    display: grid;
+                    grid-template-columns: repeat(2, minmax(0, 1fr));
+                    gap: 12px;
+                    margin-top: 14px;
+                }
+                .globe-info-card {
+                    min-width: 0;
+                    padding: 15px;
+                    border: 1px solid var(--calc-border);
+                    border-radius: 13px;
+                    background: var(--calc-bg);
+                    overflow-wrap: anywhere;
+                }
+                .globe-info-card h3 { margin: 0 0 11px; font-size: 14px; }
+                .globe-info-card p { margin: 7px 0; font-size: 12px; line-height: 1.9; }
+                .globe-country-name { font-size: 17px !important; font-weight: 800; }
+                .globe-status { padding: 10px; color: var(--calc-muted); font-size: 13px; }
+                .globe-data-note { margin: 12px 0 0; color: var(--calc-muted); font-size: 11px; line-height: 1.8; }
+                .globe-explorer-expanded .globe-leaflet-wrap { height: 68vh; max-height: 760px; }
+                .globe-explorer-expanded .globe-visual-area { min-height: 420px; }
+
+
+                .astro-lab { overflow:hidden; }
+                .astro-position { margin-top:16px; }
+                .astro-position .astro-controls label { flex-wrap:wrap; }
+                .astro-position input { max-width:190px; min-width:125px; padding:9px; border:1px solid var(--calc-border); border-radius:9px; background:var(--calc-card); color:var(--calc-text); font:inherit; }
+                .astro-position-grid { display:grid; grid-template-columns:minmax(180px,.8fr) minmax(0,1.5fr); gap:12px; }
+                .astro-position-list { display:flex; flex-direction:column; gap:6px; max-height:330px; overflow:auto; }
+                .astro-position-list button { display:flex; flex-direction:column; align-items:flex-start; gap:4px; padding:10px; border:1px solid var(--calc-border); border-radius:9px; color:var(--calc-text); background:var(--calc-card); cursor:pointer; font:inherit; text-align:right; }
+                .astro-position-list button.active { border-color:var(--calc-primary); background:var(--calc-primary-soft); }
+                .astro-position-list small { color:var(--calc-muted); font-size:11px; }
+                .astro-sky-map { display:block; width:min(100%,420px); margin:12px auto; border-radius:12px; background:#071326; }
+                .astro-position-data { min-height:180px; padding:14px; border:1px solid var(--calc-border); border-radius:11px; background:var(--calc-bg); }
+                .astro-position-data p,.astro-footnote { color:var(--calc-muted); font-size:12px; line-height:1.9; overflow-wrap:anywhere; }
+                .astro-footnote { margin-top:12px; }
+                @media(max-width:650px){ .astro-position-grid { grid-template-columns:1fr; } .astro-position-list { display:grid; grid-template-columns:repeat(2,minmax(0,1fr)); max-height:240px; } }
+
+                .astro-controls { display:flex; gap:10px; align-items:center; flex-wrap:wrap; margin:14px 0; }
+                .astro-controls select { min-width:220px; padding:10px 12px; border:1px solid var(--calc-border); border-radius:10px; background:var(--calc-card); color:var(--calc-text); font:inherit; }
+                .astro-controls label { display:flex; align-items:center; gap:9px; color:var(--calc-muted); font-size:12px; }
+                .astro-canvas { width:100%; height:470px; min-height:360px; position:relative; overflow:hidden; border-radius:15px; background:#030817; display:flex; align-items:center; justify-content:center; color:#dce7ff; }
+                .astro-canvas canvas { display:block; width:100%; height:100%; cursor:grab; }
+                .astro-detail { margin-top:13px; padding:14px; border:1px solid var(--calc-border); border-radius:12px; background:var(--calc-bg); }
+                .astro-detail strong { font-size:16px; }
+                .astro-detail p { margin:7px 0 0; font-size:12px; line-height:1.9; color:var(--calc-muted); }
+                .astro-planet-list { display:flex; gap:7px; flex-wrap:wrap; margin-top:12px; }
+                .astro-planet-list button { border:1px solid var(--calc-border); background:var(--calc-card); color:var(--calc-text); border-radius:9px; padding:7px 11px; font:inherit; font-size:11px; cursor:pointer; }
+                .astro-planet-list button.active { border-color:var(--calc-primary); color:var(--calc-primary); background:var(--calc-primary-soft); }
 
                 .calc-section-title {
                     font-size: 16px;
@@ -2811,6 +4432,42 @@ export default function Calculator() {
                 .schrodinger-info strong { font-size:18px; }
                 @media(max-width:650px){ .schrodinger-layout{grid-template-columns:1fr;} }
                 .molecule-stage { text-align:center; } .molecule-stage svg { width:min(100%,360px); height:auto; } .molecule-stage p { color:var(--calc-muted); } .molecule-ball { transform:perspective(600px) rotateX(12deg) rotateY(-8deg); } .molecule-space { transform:perspective(600px) rotateX(12deg) rotateY(-8deg); } .phase-diagram { width:min(100%,560px); height:auto; display:block; margin:0 auto; }
+
+                @media (max-width: 650px) {
+                    .globe-explorer { padding: 13px; }
+                    .globe-explorer-heading { align-items: flex-start; }
+                    .globe-explorer-heading > button { width: 100%; }
+                    .globe-toolbar { align-items: stretch; }
+                    .globe-view-switch { width: 100%; }
+                    .globe-view-switch .calc-button { flex: 1; }
+                    .globe-search { align-items: stretch; }
+                    .globe-search input { width: 100%; }
+                    .globe-search .calc-button { width: 100%; }
+                    .globe-details-grid { grid-template-columns: 1fr; }
+                    .globe-leaflet-wrap { min-height: 420px; height: 58vh; }
+                    .globe-coordinate-strip { align-items: flex-start; }
+                    .globe-coordinate-strip > div { min-width: calc(50% - 8px); }
+                    .globe-explorer-expanded { padding: 10px; }
+                    .globe-explorer-expanded .globe-leaflet-wrap { height: 60vh; }
+                }
+
+                .globe-card { overflow: hidden; }
+                .globe-stage { min-height: 340px; display:flex; align-items:center; justify-content:center; perspective:900px; overflow:hidden; }
+                .globe { width:260px; height:260px; border-radius:50%; position:relative; overflow:hidden; background:radial-gradient(circle at 32% 28%,#8bd5ff 0,#2477bd 45%,#082d59 78%,#03172f 100%); box-shadow:inset -22px -15px 35px #00152c, inset 12px 8px 24px #d8f4ff99,0 20px 45px #0004; transition:transform .25s ease; }
+                .globe::before { content:""; position:absolute; inset:0; border-radius:50%; background:repeating-linear-gradient(90deg,transparent 0 42px,#d8f4ff44 43px 44px,transparent 45px 85px); }
+                .globe-map { position:absolute; inset:0; transition:transform .25s ease; }
+                .continent { position:absolute; display:block; background:linear-gradient(135deg,#83b66c,#367b4b); border:1px solid #d5e9a855; filter:drop-shadow(1px 2px 2px #092b26aa); }
+                .continent-one { width:86px;height:112px;left:48px;top:36px;border-radius:48% 35% 45% 28%;transform:rotate(-25deg);clip-path:polygon(15% 0,85% 8%,100% 38%,68% 55%,74% 100%,42% 84%,28% 58%,0 35%); }
+                .continent-two { width:53px;height:108px;left:103px;top:139px;border-radius:50%;transform:rotate(15deg);clip-path:polygon(25% 0,85% 10%,100% 42%,58% 100%,32% 76%,0 38%); }
+                .continent-three { width:105px;height:85px;right:24px;top:49px;border-radius:42%;clip-path:polygon(0 20%,40% 0,100% 12%,83% 56%,58% 68%,42% 100%,20% 72%); }
+                .continent-four { width:55px;height:46px;right:48px;bottom:34px;border-radius:50%;clip-path:polygon(10% 0,95% 30%,72% 100%,25% 78%); }
+                .globe-equator { position:absolute;left:-4%;right:-4%;top:48%;height:2px;background:#d9f4ff99;transform:rotate(-8deg); }
+                .globe-meridian { position:absolute;left:25%;right:25%;top:0;bottom:0;border:1px solid #d9f4ff88;border-radius:50%; }
+                .globe-axis { position:absolute;left:50%;top:-12px;height:284px;border-left:1px dashed #fff8; }
+                .globe-controls { display:flex;gap:8px;flex-wrap:wrap;justify-content:center; }
+                .globe-coordinate { max-width:520px;margin:18px auto 0;display:grid;grid-template-columns:90px 1fr;gap:10px;align-items:center; }
+                .globe-coordinate input { width:100%; }
+                .globe-coordinate p { grid-column:1/-1;text-align:center;font-weight:700; }
             `}</style>
 
             <div className="calc-container">
@@ -2865,6 +4522,9 @@ export default function Calculator() {
                     </select>
                 </section>
 
+                {category === "advancedGeography" && type === "globe" && <Globe3D />}
+                {isAstronomy && <><Astronomy3DLab /><AstronomyPositionLab /></>}
+
                 {isPeriodicTable && (
                     <section className="calc-card">
                         <h2 className="calc-section-title">جدول تناوبی عناصر</h2>
@@ -2883,8 +4543,28 @@ export default function Calculator() {
                     </section>
                 )}
 
+                {isOnlineTranslation && <section className="calc-card">
+                    <h2 className="calc-section-title">تنظیمات مترجم آنلاین</h2>
+                    <p className="calc-subtitle">ترجمه فارسی، انگلیسی و عربی با تشخیص خودکار زبان مبدأ. متن برای ترجمه به سرویس MyMemory فرستاده می‌شود؛ متن خصوصی یا حساس وارد نکن.</p>
+                    <div className="calc-fields">
+                        <div className="calc-field">
+                            <label htmlFor="translation-source">زبان مبدأ</label>
+                            <select id="translation-source" value={translationSource} onChange={(e) => setTranslationSource(e.target.value)}>
+                                <option value="auto">تشخیص خودکار</option>
+                                {TRANSLATION_LANGUAGES.map(([code, label]) => <option key={code} value={code}>{label}</option>)}
+                            </select>
+                        </div>
+                        <div className="calc-field">
+                            <label htmlFor="translation-target">زبان مقصد</label>
+                            <select id="translation-target" value={translationTarget} onChange={(e) => setTranslationTarget(e.target.value)}>
+                                {TRANSLATION_LANGUAGES.map(([code, label]) => <option key={code} value={code}>{label}</option>)}
+                            </select>
+                        </div>
+                    </div>
+                </section>}
+
                 {currentInputs.length > 0 && <section className="calc-card">
-                    <h2 className="calc-section-title">ورودی‌ها</h2>
+                    <h2 className="calc-section-title">{isOnlineTranslation ? "متن برای ترجمه" : "ورودی‌ها"}</h2>
 
                     <div className="calc-fields">
                         {currentInputs.map(([key, label, inputType, options]) => (
@@ -2927,8 +4607,9 @@ export default function Calculator() {
                         <button
                             className="calc-button primary"
                             onClick={calculate}
+                            disabled={translationLoading}
                         >
-                            محاسبه کن
+                            {translationLoading ? "در حال ترجمه..." : isOnlineTranslation ? "ترجمه کن" : "محاسبه کن"}
                         </button>
 
                         <button
@@ -3116,11 +4797,6 @@ export default function Calculator() {
                         )}
                     </section>
                 )}
-
-                <footer className="calc-empty">
-                    ثابت‌های فیزیکی از مقادیر استاندارد استفاده می‌کنند.
-                    نتایج به واحدها و فرض‌های هر مدل وابسته‌اند.
-                </footer>
             </div>
         </div>
     );
